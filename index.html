@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>RaceTab</title>
+<meta name="claude:search" content="RaceTab is a dark, phone-first motorsport schedule app in Russian, similar in logic to a football scores app. It shows Formula 1, 2, 3 and E, WEC, IMSA, MotoGP and Nürburgring 24 Hours events by day and by weekend in Moscow time, with race pages, countdowns, season calendars, championship tables, favourites, a spoiler-free mode, one-minute guides to eight racing series, a title calculator, race predictions, a start-lights reaction game, personal race ratings and a daily guessing game about drivers and circuits.">
+<meta name="description" content="Расписание гонок по московскому времени: F1, Формула E, F2, F3, WEC, IMSA, MotoGP и 24 часа Нюрбургринга.">
+<meta name="theme-color" content="#17181b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17181b;--card:#222428;--up:#2d3035;--ink:#f5f3ee;--dim:#a9abb0;--line:#34373d;--kerb:#e8352b;--f1:#ff5a4d;--fe:#5cb8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Sofia Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:24px}h3{font-size:20px}p{margin:0}
+button,a,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:start}a{text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dim{color:var(--dim)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums}
+.f2{--c:#6fa8ff}.f3{--c:#c9ccd1}.wec{--c:#4fd1c5}.n24{--c:#8fd16a}.imsa{--c:#ffb35c}.motogp{--c:#ff8fb8}
+.inf{margin:0}.inf>div{padding:12px 16px}.inf>div+div{border-top:1px solid var(--line)}.inf dt{color:var(--dim);font-size:14px}.inf dd{margin:2px 0 0}
+.f1{--c:var(--f1)}.fe{--c:var(--fe)}
+main,.head{max-width:760px;margin:auto;padding-inline:16px}
+.kerb{height:6px;background:repeating-linear-gradient(90deg,var(--kerb) 0 22px,#f5f3ee 22px 44px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.head{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font:800 28px/1 "Sofia Sans Condensed",sans-serif}
+.ic{width:44px;height:44px;display:grid;place-items:center;flex:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;inset:auto 0 0;background:#1e2024;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav a{flex:1;max-width:150px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--dim)}
+nav a[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--kerb)}
+</style>
+<div class="kerb"></div>
+<header class="head"><a class="logo" href="#races">RaceTab</a><a class="ic" href="#options" aria-label="Настройки"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></a></header>
+<style>
+.strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 10px}
+.strip button{flex:none;width:54px;height:66px;border-radius:12px;text-align:center;font-size:13px;color:var(--dim);line-height:1.2}
+.strip b{display:block;font-size:20px;color:var(--ink)}
+.strip button[aria-pressed=true]{background:var(--ink);color:#4a4b4f}.strip button[aria-pressed=true] b{color:#17181b}
+.dots{display:flex;gap:3px;justify-content:center;height:6px;margin-top:3px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;background:var(--up);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.pill[aria-current],.pill[aria-pressed=true]{background:var(--ink);color:#17181b}
+.card{background:var(--card);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.pad{padding:16px}
+.gh{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 16px;border-bottom:1px solid var(--line);font-weight:700}.gh a{flex:1;padding:10px 0}
+.tag{background:var(--c);color:#17181b;font:800 15px/1 "Sofia Sans Condensed",sans-serif;padding:4px 7px 3px;border-radius:5px;flex:none}
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;width:100%}.row+.row{border-top:1px solid var(--line)}
+.row .t{width:54px;flex:none;font-weight:700;font-size:17px}.row .g{flex:1}
+a.row:hover,nav a:hover{background:#ffffff0a}
+.live{background:var(--kerb);color:#fff;font-size:13px;font-weight:700;border-radius:5px;padding:3px 7px}
+.hero{background:var(--c);color:#17181b;border-radius:16px;margin-bottom:14px;overflow:hidden;display:block}
+.hero .pad{padding:20px 18px}.hero h1{font-size:clamp(34px,9vw,52px);margin:8px 0 6px}.hero .kerb{height:10px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px}.cd b{display:block;font:800 clamp(34px,10vw,54px)/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}.tabs>*{flex:none}.tabs .pill{padding:0 13px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;text-align:start;border-top:1px solid var(--line)}th{border:0;font-size:13px;color:var(--dim);font-weight:400}
+td:first-child,th:first-child{padding-left:16px;width:44px}.r{text-align:end}td.r{font-weight:700;font-size:17px}td.st{width:48px;padding:0 4px 0 0}
+.tm{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--dim)}.tm i{width:4px;height:14px;border-radius:2px;flex:none}
+.star{color:var(--dim)}.star[aria-pressed=true] path{fill:#ffd23c;stroke:#ffd23c}
+summary{cursor:pointer;padding:16px;font-weight:600;min-height:52px}details[open]>summary{border-bottom:1px solid var(--line)}
+.qz{background:#ffd23c;color:#17181b}a.qz.row:hover{background:#ffdb63}.qz .big{font-size:26px}.qd{display:flex;gap:6px}.qd i{width:18px;height:18px;border-radius:50%;border:3px solid #17181b}.qd .ok{background:#17181b}.qd .no{background:linear-gradient(135deg,#17181b 50%,#0000 50%)}
+.res{background:#ffd23c;color:#17181b}.res .pill{background:#17181b;color:#f5f3ee}.res:focus{outline:0}
+ol{margin:8px 0 0;padding-left:22px}li{padding:3px 0}
+.qg{margin-bottom:12px}.qr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:5px}.qr span{border-radius:8px;padding:7px 4px;min-height:62px;text-align:center;background:var(--up);line-height:1.15}.qr small{display:block;font-size:13px;font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;margin-bottom:4px}.qr b{font:700 14px/1.15 "Sofia Sans Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere;hyphens:auto}.qr .r2{background:#2e8b57}.qr .r1{background:#ffd23c;color:#17181b}
+.qin{width:100%;font:inherit;font-size:17px;color:inherit;background:var(--up);border:1px solid #5a5e66;border-radius:12px;padding:12px 14px;margin:6px 0 10px}.res .qin{background:#fff}
+.ql{max-height:246px;overflow-y:auto}.ql .row{min-height:48px}.qst{display:grid;grid-template-columns:repeat(4,1fr);font-size:14px}.qst b{display:block;font:800 28px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif}
+.rt{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.rt button{min-height:44px;border-radius:10px;background:var(--up);text-align:center;font-weight:700}.rt [aria-pressed=true]{background:#ffd23c;color:#17181b}.rg{width:100%;height:44px;accent-color:#ffd23c;margin:0 0 6px}button:disabled{opacity:.25}
+.lt{display:flex;gap:10px;justify-content:center}.lt i{width:44px;height:44px;border-radius:50%;background:#101113;border:3px solid #3b3e44}.lt i.on{background:#ff2d1f;border-color:#ff8a80}.sm5{gap:3px;flex:none}.sm5 i{width:13px;height:13px;border-width:0}
+.rx{width:100%;min-height:300px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px 12px;touch-action:manipulation;user-select:none;-webkit-user-select:none}.rx .big{font-size:34px;min-height:38px}.rx .lt{margin-bottom:10px}.rx[data-s=go]{background:#2e8b57}.rx[data-s=ok]{background:#ffd23c;color:#17181b}.rx[data-s=bad]{background:#8f1f18}
+.sb{position:relative;height:30px;border-radius:8px;background:#8fd0ff;overflow:hidden;margin:12px 0 8px}.sb i{position:absolute;top:0;bottom:0;background:#26346b}.sb u{position:absolute;left:0;bottom:0;height:7px;background:var(--kerb)}.sb em{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}.sl{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--dim);margin-bottom:8px}.sl b{display:block;color:var(--ink);font-size:16px}
+.ann{background:#ffd23c;color:#17181b}textarea.qin{resize:vertical;display:block}.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px;accent-color:#ffd23c}
+.tg{margin-top:14px}.tg>svg{flex:none;color:#5cb8ff}
+.meta{display:flex;gap:8px;align-items:center}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0}.kv dt{color:var(--dim)}.kv dd{margin:0}
+.sec{margin:22px 0 10px}
+</style>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+{
+const S={f1:{n:'Формула 1',tag:'F1',site:'https://www.formula1.com/',season:'2027'},fe:{n:'Формула E',tag:'FE',site:'https://www.fiaformulae.com/en/calendar',season:'2026/27'}};
+const D={fp1:['Практика 1',60],fp2:['Практика 2',60],fp3:['Практика 3',60],sq:['Спринт-квалификация',44],sp:['Спринт',60],q:['Квалификация',60],r:['Гонка',120]};
+// название, страна, трасса, дата гонки, UTC, спринт, [пт1, пт2/СК, сб1/спринт, квал., гонка] по местному времени
+const F1=[
+['Гран-при Бахрейна','Бахрейн','Сахир','2027-03-14',3,1,'14:30 18:30 15:00 19:00 18:00'],
+['Гран-при Саудовской Аравии','Саудовская Аравия','Джидда Корниш','2027-03-21',3,0,'16:30 20:00 16:30 20:00 21:00'],
+['Гран-при Австралии','Австралия','Альберт-Парк, Мельбурн','2027-04-04',11,1,'12:30 16:30 12:00 16:00 15:00',10],
+['Гран-при Японии','Япония','Судзука','2027-04-11',9,1,'11:30 15:30 11:00 15:00 15:00'],
+['Гран-при Китая','Китай','Шанхай','2027-04-18',8,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Майами','США','Майами','2027-05-02',-4,0,'13:30 17:00 12:30 16:00 16:00'],
+['Гран-при Канады','Канада','Трасса Жиля Вильнёва, Монреаль','2027-05-23',-4,1,'12:30 16:30 12:00 16:00 15:00'],
+['Гран-при Монако','Монако','Монте-Карло','2027-06-06',2,1,'12:30 16:30 12:00 16:00 15:00'],
+['Гран-при Португалии','Португалия','Алгарве, Портиман','2027-06-20',1,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Великобритании','Великобритания','Сильверстоун','2027-07-04',1,1,'12:30 16:30 12:00 16:00 15:00'],
+['Гран-при Австрии','Австрия','Ред Булл Ринг','2027-07-11',2,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Бельгии','Бельгия','Спа-Франкоршам','2027-07-25',2,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Венгрии','Венгрия','Хунгароринг','2027-08-01',2,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Италии','Италия','Монца','2027-09-05',2,1,'12:30 16:30 12:00 16:00 15:00'],
+['Гран-при Испании','Испания','Мадринг, Мадрид','2027-09-12',2,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Азербайджана','Азербайджан','Баку','2027-09-26',4,0,'12:30 16:00 12:30 16:00 15:00'],
+['Гран-при Турции','Турция','Истанбул Парк','2027-10-03',3,0,'13:30 17:00 12:30 16:00 15:00'],
+['Гран-при Сингапура','Сингапур','Марина-Бэй','2027-10-10',8,0,'17:30 21:00 17:30 21:00 20:00'],
+['Гран-при США','США','Трасса Америк, Остин','2027-10-24',-5,0,'12:30 16:00 12:30 16:00 15:00'],
+['Гран-при Мехико','Мексика','Трасса братьев Родригес','2027-10-31',-6,0,'11:30 15:00 11:30 15:00 14:00'],
+['Гран-при Сан-Паулу','Бразилия','Интерлагос','2027-11-07',-3,1,'11:30 15:30 11:00 15:00 14:00'],
+['Гран-при Лас-Вегаса','США','Лас-Вегас-Стрип','2027-11-20',-8,0,'16:30 20:00 16:30 20:00 20:00'],
+['Гран-при Катара','Катар','Лусаил','2027-12-05',3,1,'16:30 20:30 17:00 21:00 19:00'],
+['Гран-при Абу-Даби','ОАЭ','Яс Марина','2027-12-12',4,1,'13:30 17:30 14:00 18:00 17:00']];
+const FE=[['Мехико','Мексика','Трасса братьев Родригес',['2027-01-16']],['Остин','США','Трасса Америк',['2027-02-06']],['Майами','США','Майами',['2027-02-20']],['Сан-Паулу','Бразилия','Самбадром Анемби',['2027-03-13']],['Санья','Китай','Хайтан-Бэй',['2027-04-03']],['Джидда','Саудовская Аравия','Джидда Корниш',['2027-04-16','2027-04-17']],['Монако','Монако','Монте-Карло',['2027-05-01','2027-05-02']],['Берлин','Германия','Аэропорт Темпельхоф',['2027-05-08','2027-05-09']],['Лондон','Великобритания','Брэндс-Хэтч',['2027-05-29','2027-05-30']],['Зандворт','Нидерланды','Зандворт',['2027-06-18','2027-06-19']],['Мадрид','Испания','Харама',['2027-06-26','2027-06-27']],['Шанхай','Китай','Шанхай',['2027-07-10','2027-07-11']],['Токио','Япония','Уличная трасса',['2027-07-24','2027-07-25']]];
+const H=36e5,DAY=864e5;
+const at=(d,t,o)=>Date.parse(d+'T'+t+':00Z')-o*H, shift=(d,n)=>new Date(Date.parse(d+'T12:00Z')+n*DAY).toISOString().slice(0,10);
+const E=[];
+E.push({id:'f1-2026-24',s:'f1',rd:23,of:23,n:'Гран-при Абу-Даби 2026',c:'ОАЭ',tr:'Яс Марина',off:4,past:1,ses:[{k:'r',d:'2026-12-06',tbd:1}],
+ txt:'Ферстаппен выиграл финал сезона, Пиастри приехал вторым, чемпион Антонелли третьим.',
+ mom:['За два круга до финиша Норрис отбивался от Расселла в борьбе за 4-е место и выехал за пределы трассы.','После финиша он получил 5 секунд штрафа и опустился на 5-е место.','Из-за этого McLaren уступил Red Bull 3-е место в Кубке конструкторов: 484 очка против 485.'],
+ res:['Макс Ферстаппен|Red Bull','Оскар Пиастри|McLaren','Кими Антонелли|Mercedes','Джордж Расселл|Mercedes','Ландо Норрис|McLaren','Льюис Хэмилтон|Ferrari','Шарль Леклер|Ferrari','Исак Хаджар|Red Bull','Пьер Гасли|Alpine','Оливер Берман|Haas','Франко Колапинто|Alpine','Нико Хюлькенберг|Audi','Лиам Лоусон|Racing Bulls','Карлос Сайнс|Williams','Рафаэл Камара|Haas','Фернандо Алонсо|Aston Martin','Александер Албон|Williams','Лэнс Стролл|Aston Martin','Серхио Перес|Cadillac']});
+F1.forEach(([n,c,tr,d,o,sp,t,ro],i)=>{t=t.split(' ');const k=sp?['fp1','sq','sp','q','r']:['fp1','fp2','fp3','q','r'];
+ E.push({id:'f1-'+(i+1),s:'f1',rd:i+1,of:24,n,c,tr,sp,off:ro||o,warn:i==16,ses:k.map((k,j)=>({k,ts:at(shift(d,[-2,-2,-1,-1,0][j]),t[j],j==4&&ro?ro:o)}))})});
+let rd=0;FE.forEach(([n,c,tr,ds],i)=>{const a=rd+1;rd+=ds.length;
+ E.push({id:'fe-'+(i+1),s:'fe',rd:a,rd2:rd>a?rd:0,of:21,n:'Е-При '+({Мехико:'Мехико',Монако:'Монако'}[n]||n),c,tr,off:-6,
+ ses:i?ds.map((d,j)=>({k:'r',d,tbd:1,no:ds[1]?j+1:0})):[{k:'fp1',ts:at('2027-01-15','16:15',-6)},{k:'q',ts:at('2027-01-16','10:00',-6),m:74},{k:'r',ts:at('2027-01-16','15:05',-6),m:55}]})});
+const TC={Mercedes:'#27d3bd','Red Bull':'#3f6fe0',McLaren:'#ff8a1f',Ferrari:'#e8262f','Racing Bulls':'#8fa5ff',Alpine:'#ff8fd0',Haas:'#c9ccd1',Audi:'#d9443a',Williams:'#3b8dff','Aston Martin':'#2a9470',Cadillac:'#d8c48a',Porsche:'#d4bd86',Andretti:'#e0474c',Jaguar:'#c7cbd1',Nissan:'#f0476b',Mahindra:'#d6303a','Citroën':'#ff7466',Envision:'#35c768','DS Penske':'#cfae5b','Cupra Kiro':'#c98a62','Lola Yamaha ABT':'#6c8cff'};
+const T={f1:{y:'2026, итог',d:'Кими Антонелли|Mercedes|442;Макс Ферстаппен|Red Bull|341;Джордж Расселл|Mercedes|294;Ландо Норрис|McLaren|284;Льюис Хэмилтон|Ferrari|283;Шарль Леклер|Ferrari|262;Оскар Пиастри|McLaren|200;Исак Хаджар|Red Bull|130;Лиам Лоусон|Racing Bulls|91;Пьер Гасли|Alpine|54;Арвид Линдблад|Racing Bulls|38;Франко Колапинто|Alpine|35;Оливер Берман|Haas|24;Габриэл Бортолето|Audi|15;Нико Хюлькенберг|Audi|14;Карлос Сайнс|Williams|11;Эстебан Окон|Haas|7;Фернандо Алонсо|Aston Martin|7;Александер Албон|Williams|5;Юки Цунода|Racing Bulls|1;Рё Хиракава|Haas|1;Лэнс Стролл|Aston Martin|0;Валттери Боттас|Cadillac|0;Серхио Перес|Cadillac|0;Рафаэл Камара|Haas|0',
+t:'Mercedes|736;Ferrari|545;Red Bull|485;McLaren|484;Racing Bulls|116;Alpine|89;Haas|32;Audi|29;Williams|16;Aston Martin|7;Cadillac|0'},
+fe:{y:'2025/26, итог',d:'Паскаль Верляйн|Porsche|169;Джейк Деннис|Andretti|164;Митч Эванс|Jaguar|160;Оливер Роуленд|Nissan|137;Эдоардо Мортара|Mahindra|137;Антониу Феликс да Кошта|Jaguar|128;Ник де Врис|Mahindra|115;Ник Кэссиди|Citroën|114;Нико Мюллер|Porsche|102;Себастьен Буэми|Envision|97;Тейлор Барнард|DS Penske|68;Жан-Эрик Вернь|Citroën|68;Пепе Марти|Cupra Kiro|66;Фелипе Другович|Andretti|65;Дэн Тиктум|Cupra Kiro|62;Йоэль Эрикссон|Envision|55;Лукас ди Грасси|Lola Yamaha ABT|32;Максимилиан Гюнтер|DS Penske|23;Норман Нато|Nissan|20;Зейн Мэлони|Lola Yamaha ABT|3',
+t:'Jaguar|288;Porsche|271;Mahindra|252;Andretti|229;Citroën|182;Nissan|157;Envision|152;Cupra Kiro|128;DS Penske|91;Lola Yamaha ABT|35'}};
+const TG=`<a class="card row tg" href="https://t.me/vestnikformul" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="M9 13.5L21 4"/></svg><span class="g"><b>Вестникъ Формул</b><br><span class="dim sm">Новости автоспорта в Telegram</span></span><span class="pill">Открыть</span></a>`;
+
+// ---- F2, F3, WEC, IMSA, MotoGP, 24 часа Нюрбургринга. Время сессий не объявлено, если стоит tbd ----
+Object.assign(S,{
+f2:{n:'Формула 2',tag:'F2',site:'https://www.fiaformula2.com/',season:'2027'},
+f3:{n:'Формула 3',tag:'F3',site:'https://www.fiaformula3.com/',season:'2027'},
+wec:{n:'WEC',tag:'WEC',site:'https://www.fiawec.com/',season:'2027',tl:'Марки',dl:'Экипажи',cls:'Класс Hypercar.'},
+imsa:{n:'IMSA',tag:'IMSA',site:'https://www.imsa.com/weathertech/2027-schedule/',season:'2027',tl:'Марки',cls:'Класс GTP.'},
+motogp:{n:'MotoGP',tag:'MGP',site:'https://www.motogp.com/',season:'2027',tl:'Марки'},
+n24:{n:'24 часа Нюрбургринга',tag:'N24',site:'https://www.24h-rennen.de/',season:'2027'}});
+const JR=[['Сахир','Бахрейн','Сахир','2027-03-14',1],['Джидда','Саудовская Аравия','Джидда Корниш','2027-03-21',1],['Мельбурн','Австралия','Альберт-Парк','2027-04-04',1],['Монреаль','Канада','Трасса Жиля Вильнёва','2027-05-23',1],['Монако','Монако','Монте-Карло','2027-06-06',1],['Сильверстоун','Великобритания','Сильверстоун','2027-07-04',1],['Шпильберг','Австрия','Ред Булл Ринг','2027-07-11',1],['Монца','Италия','Монца','2027-09-05',1],['Мадрид','Испания','Мадринг','2027-09-12',1],['Баку','Азербайджан','Баку','2027-09-26',0],['Стамбул','Турция','Истанбул Парк','2027-10-03',1],['Мехико','Мексика','Трасса братьев Родригес','2027-10-31',0],['Лусаил','Катар','Лусаил','2027-12-05',0],['Абу-Даби','ОАЭ','Яс Марина','2027-12-12',0]];
+for(const s of['f2','f3']){const l=JR.filter(x=>s=='f2'||x[4]);l.forEach(([n,c,tr,d],i)=>E.push({id:s+'-'+(i+1),s,rd:i+1,of:l.length,n:'Этап в '+({Сахир:'Сахире',Джидда:'Джидде',Мельбурн:'Мельбурне',Монреаль:'Монреале',Сильверстоун:'Сильверстоуне',Шпильберг:'Шпильберге',Монца:'Монце',Мадрид:'Мадриде',Стамбул:'Стамбуле',Лусаил:'Лусаиле'}[n]||n),c,tr,fmt:'Спринт и основная гонка',ses:[{k:'sp',d:shift(d,-1),tbd:1},{k:'r',d,tbd:1,nm:'Основная гонка'}]}))}
+[['Катар, 1812 км','Катар','Лусаил','2027-03-27',600],['6 часов Имолы','Италия','Имола','2027-04-11',360],['6 часов Сильверстоуна','Великобритания','Сильверстоун','2027-04-25',360],['6 часов Спа','Бельгия','Спа-Франкоршам','2027-05-15',360],['24 часа Ле-Мана','Франция','Сарта','2027-06-12',1440,'12–13 июня'],['6 часов Сан-Паулу','Бразилия','Интерлагос','2027-07-11',360],['Lone Star Le Mans','США','Трасса Америк, Остин','2027-09-12',360],['6 часов Фудзи','Япония','Фудзи','2027-09-26',360],['8 часов Бахрейна','Бахрейн','Сахир','2027-11-06',480]]
+.forEach(([n,c,tr,d,m,rg],i)=>E.push({id:'wec-'+(i+1),s:'wec',rd:i+1,of:9,n,c,tr,rg,fmt:i?i==6?'Гонка на выносливость':n.replace(/^(\d+ час\S*).*/,'$1'):'1812 км',ses:[{k:'r',d,tbd:1,m}]}));
+[['24 часа Дейтоны','США','Дейтона','2027-01-30',1440,'24 часа, все классы'],['12 часов Себринга','США','Себринг','2027-03-20',720,'12 часов, все классы'],['Лонг-Бич','США','Лонг-Бич','2027-04-17',100,'1 час 40 минут: GTP и GTD'],['Лагуна-Сека','США','Лагуна-Сека','2027-05-02',160,'2 часа 40 минут: GTP, GTD Pro и GTD'],['Детройт','США','Уличная трасса','2027-06-05',100,'1 час 40 минут: GTP и GTD Pro'],['6 часов Уоткинс-Глена','США','Уоткинс-Глен','2027-06-27',360,'6 часов, все классы'],['Моспорт','Канада','Моспорт','2027-07-11',160,'2 часа 40 минут: LMP2, GTD Pro и GTD'],['Роуд Америка','США','Роуд Америка','2027-08-08',360,'6 часов, все классы'],['VIR','США','Вирджиния','2027-08-22',160,'2 часа 40 минут: GTD Pro и GTD'],['Индианаполис','США','Индианаполис','2027-09-19',160,'2 часа 40 минут, все классы'],['Petit Le Mans','США','Роуд Атланта','2027-10-09',600,'10 часов, все классы']]
+.forEach(([n,c,tr,d,m,fmt],i)=>E.push({id:'imsa-'+(i+1),s:'imsa',rd:i+1,of:11,n,c,tr,fmt,ses:[{k:'r',d,tbd:1,m}]}));
+{const e=E.find(e=>e.id=='imsa-1');e.rg='28–31 января';e.off=-5;e.note='Макс Ферстаппен дебютирует в IMSA: Mercedes-AMG №03, класс GTD Pro. Напарники: Жюль Гунон и Даниэль Хункаделья.';
+e.ses=[{k:'fp1',ts:at('2027-01-28','09:55',-5),m:90},{k:'q',ts:at('2027-01-28','14:10',-5),m:75},{k:'fp2',ts:at('2027-01-28','18:15',-5),m:90,nm:'Ночная практика'},{k:'fp3',ts:at('2027-01-29','11:05',-5)},{k:'r',ts:at('2027-01-30','13:40',-5),m:1440}]}
+[['Таиланда','Таиланд','Бурирам','2027-03-07'],['Катара','Катар','Лусаил','2027-03-14'],['Бразилии','Бразилия','Гояния','2027-04-04'],['Аргентины','Аргентина','Буэнос-Айрес','2027-04-11',1],['Америк','США','Трасса Америк, Остин','2027-04-25',1],['Испании','Испания','Херес','2027-05-09'],['Франции','Франция','Ле-Ман Бугатти','2027-05-16'],['Италии','Италия','Муджелло','2027-05-30'],['Каталонии','Испания','Барселона','2027-06-13'],['Нидерландов','Нидерланды','Ассен','2027-06-27'],['Германии','Германия','Заксенринг','2027-07-11'],['Чехии','Чехия','Брно','2027-07-18'],['Великобритании','Великобритания','Сильверстоун','2027-08-15'],['Австрии','Австрия','Ред Булл Ринг','2027-08-29'],['Сан-Марино','Италия','Мизано','2027-09-12'],['Арагона','Испания','Арагон','2027-09-19'],['Португалии','Португалия','Алгарве, Портиман','2027-10-03'],['Японии','Япония','Мотеги','2027-10-17'],['Малайзии','Малайзия','Сепанг','2027-10-24'],['Индонезии','Индонезия','Мандалика','2027-10-31'],['Австралии','Австралия','Аделаида','2027-11-14',1],['Валенсии','Испания','Валенсия','2027-11-28']]
+.forEach(([n,c,tr,d,w],i)=>E.push({id:'motogp-'+(i+1),s:'motogp',rd:i+1,of:22,n:'Гран-при '+n,c,tr,fmt:'Спринт и Гран-при',warn:w&&'Предварительно, этап ещё не подтверждён',ses:[{k:'sp',d:shift(d,-1),tbd:1},{k:'r',d,tbd:1}]}));
+E.push({id:'n24-1',s:'n24',lab:'Главная гонка года',rd:1,of:1,n:'24 часа Нюрбургринга',c:'Германия',tr:'Северная петля и трасса Гран-при',rg:'27–30 мая',fmt:'24 часа, старт в субботу',ses:[{k:'r',d:'2027-05-29',tbd:1,m:1440}]});
+Object.assign(TC,{Ducati:'#e0303a',Aprilia:'#9b7bff',KTM:'#ff7a1a',Honda:'#e8e8ea',Yamaha:'#3a6ff0',Toyota:'#e5484d',BMW:'#4aa3ff',Peugeot:'#9fb4c7',Genesis:'#ff6a3d',Acura:'#f0f0f0',Rodin:'#d9b44a',Campos:'#ff5a4d',Invicta:'#4f8bff','MP Motorsport':'#ff8a1f',DAMS:'#36b6e8',Trident:'#5b7cff',ART:'#e6e6e6',Hitech:'#d63b6a','Van Amersfoort':'#ff9d3c',Prema:'#e8413a',AIX:'#6fd08c'});
+Object.assign(T,{
+f2:{y:'2026, итог',d:'Алекс Данн|Rodin|242;Никола Цолов|Campos|220;Рафаэл Камара|Invicta|207;Габриэле Мини|MP Motorsport|183;Ноэль Леон|Campos|168;Дино Беганович|DAMS|161;Мартиниус Стенсхорне|Rodin|118;Лоренс ван Хупен|Trident|106;Джошуа Дюрксен|Invicta|105;Куш Майни|ART|94;Ритомо Мията|Hitech|86;Тасанапол Интхрапхувасак|ART|77;Оливер Гёте|MP Motorsport|56;Джон Беннетт|Trident|50;Рафаэль Вильягомес|Van Amersfoort|44;Роман Билински|DAMS|36;Себастьян Монтойя|Prema|34;Эмерсон Фиттипальди-мл.|AIX|28;Колтон Херта|Hitech|26;Мари Бойя|Prema|21;Нико Варроне|Van Amersfoort|15;Киан Шилдс|AIX|10;Фредди Слейтер|Invicta|7;Хию Ямакоси|Van Amersfoort|2;Уго Угочукву|Van Amersfoort|2',t:'Campos|388;Rodin|360;Invicta|319;MP Motorsport|239;DAMS|201;ART|171;Trident|156;Hitech|112;Van Amersfoort|63;Prema|51;AIX|38'},
+f3:{y:'2026, итог',d:'Уго Угочукву|Campos|159;Фредди Слейтер|Trident|145;Туукка Тапонен|MP Motorsport|109;Тайто Като|ART|105;Теофиль Наэль|Campos|88;Педро Клерот|Rodin|88;Эрнесто Ривера|Campos|87;Брандо Бадоер|Rodin|71;Хию Ямакоси|Van Amersfoort|71;Ноа Стрёмстед|Trident|65;Бруно дель Пино|Van Amersfoort|57;Мацей Гладыш|ART|54;Маттиа Колнаги|MP Motorsport|54;Дзин Накамура|Hitech|53;Алессандро Джусти|MP Motorsport|45;Энцо Делиньи|Van Amersfoort|40;Джеймс Уортон|Prema|39;Йеван Дэвид|AIX|35;Никола Лакорте|DAMS|33;Канато Ле|ART|30;Луис Шарп|Prema|21;Джеррард Се|DAMS|20;Алекс Пауэлл|Prema|14;Маттео Де Пало|Trident|7;Брэд Бенавидес|AIX|6;Кристиан Хо|Rodin|2;Фионн Маклафлин|Hitech|2;Фернандо Баррикелло|AIX|2;Хосе Гарфиас|Prema|1',t:'Campos|334;Trident|217;MP Motorsport|208;ART|189;Van Amersfoort|168;Rodin|161;Prema|75;Hitech|55;DAMS|53;AIX|43'},
+wec:{y:'2026, итог',d:'Буэми, Хартли, Хиракава|Toyota|115;Конвей, Кобаяси, де Врис|Toyota|97;Магнуссен, Марчелло|BMW|85;Бэмбер, Бурдэ|Cadillac|81;Фрейнс, Раст|BMW|81;Дрис Вантор|BMW|79;Эйткен|Cadillac|77;Каладо, Джовинацци, Пьер Гуиди|Ferrari|74;Фуоко, Молина, Нильсен|Ferrari|72;Шелдон ван дер Линде|BMW|71;Нато, Стивенс|Cadillac|58;Габсбург, Милези|Alpine|57;Мартен, Гунон|Alpine|54;Хансон, Кубица, Е|Ferrari|49;Феликс да Кошта|Alpine|44;Гэмбл, Тинкнелл|Aston Martin|42;Делетраз|Cadillac|26;Дюваль, Якобсен, Пуршер|Peugeot|24;Маковецки|Alpine|14;Дерани, Жобер, Лоттерер|Genesis|11',t:'Toyota|215;BMW|172;Ferrari|150;Cadillac|143;Alpine|122;Aston Martin|58;Peugeot|42;Genesis|14'},
+imsa:{y:'2026, итог',d:'Джек Эйткен|Cadillac|3020;Лаурин Хайнрих|Porsche|2859;Йеллоли, ван дер Занде|Acura|2723;Кевин Эстр|Porsche|2709;Эрл Бэмбер|Cadillac|2672;ван дер Линде, Д. Вантор|BMW|2650;Андлауэр, Наср|Porsche|2638;Делетраз, Дж. Тейлор|Cadillac|2556;Тейме ван дер Хелм|Porsche|2525;Бломквист, Браун|Acura|2465;Албукерке, Р. Тейлор|Cadillac|2448;Лоренс Вантор|Porsche|2386',t:'Cadillac|3244;Porsche|3156;Acura|2973;BMW|2960;Aston Martin|2616'},
+motogp:{y:'2026, итог',d:'Марк Маркес|Ducati|459;Марко Беццекки|Aprilia|419;Хорхе Мартин|Aprilia|416;Педро Акоста|KTM|334;Аи Огура|Aprilia|325;Фабио Ди Джаннантонио|Ducati|310;Рауль Фернандес|Aprilia|308;Алекс Маркес|Ducati|208;Франческо Баньяя|Ducati|173;Энеа Бастианини|KTM|167;Фермин Альдегер|Ducati|148;Брэд Биндер|KTM|129;Лука Марини|Honda|125;Фабио Куартараро|Yamaha|87;Диогу Морейра|Honda|82;Франко Морбиделли|Ducati|71;Йоханн Зарко|Honda|66;Жоан Мир|Honda|39;Джек Миллер|Yamaha|34;Алекс Ринс|Yamaha|31;Икер Лекуона|Ducati|25;Топрак Разгатлыоглу|Yamaha|18;Маверик Виньялес|KTM|17;Пол Эспаргаро|KTM|11;Аугусто Фернандес|Yamaha|6;Сомкиат Чантра|Honda|3;Такааки Накагами|Honda|3;Джейк Диксон|Honda|2',t:'Aprilia|635;Ducati|614;KTM|401;Honda|203;Yamaha|113'}});
+let P={ser:Object.fromEntries(Object.keys(S).map(k=>[k,1])),rate:{},pred:{},rx:{best:0,n:0,last:[]},who:[],spoil:false,tz:'msk'};
+try{const o=JSON.parse(localStorage.getItem('racetab')||'{}');for(const k in S)if([0,1,2].includes(o.ser?.[k]))P.ser[k]=o.ser[k];if(Array.isArray(o.who))P.who=o.who.filter(x=>typeof x=='string');P.spoil=o.spoil===true;for(const k in o.rate||{})if(E.some(e=>e.id==k)&&o.rate[k]>=1&&o.rate[k]<=10)P.rate[k]=+o.rate[k];for(const k in o.pred||{}){const v=o.pred[k];if(E.some(e=>e.id==k)&&v&&typeof v=='object')P.pred[k]={...(typeof v.w=='string'&&{w:v.w}),...(typeof v.p=='string'&&{p:v.p}),...((v.sc===0||v.sc===1)&&{sc:v.sc})}}if(o.rx){const n=x=>Number.isInteger(x)&&x>0?x:0;P.rx={mute:o.rx.mute===true,rs:n(o.rx.rs),best:n(o.rx.best),n:n(o.rx.n),last:(Array.isArray(o.rx.last)?o.rx.last:[]).filter(n).slice(-10)}}if(o.tz=='dev')P.tz='dev'}catch{}
+const save=()=>{try{localStorage.setItem('racetab',JSON.stringify(P))}catch{}};
+const $=i=>document.getElementById(i),app=$('app');
+const zone=()=>P.tz=='msk'?'Europe/Moscow':undefined;
+const fmt=(ts,o,z=zone())=>new Intl.DateTimeFormat('ru-RU',{timeZone:z,...o}).format(ts);
+const key=(ts,z=zone())=>new Intl.DateTimeFormat('sv-SE',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'}).format(ts);
+const noon=d=>Date.parse(d+'T12:00Z'),kd=(d,o)=>fmt(noon(d),o,'UTC');
+const hm=ts=>fmt(ts,{hour:'2-digit',minute:'2-digit'});
+const dk=x=>x.d||key(x.ts),tm=x=>x.ts||noon(x.d),end=x=>x.ts?x.ts+(x.m||D[x.k][1])*6e4:noon(x.d)+DAY/2+(x.m>=1440?DAY:0);
+const nm=x=>x.nm||D[x.k][0]+(x.no?' '+x.no:''),cap=s=>s[0].toUpperCase()+s.slice(1);
+const vis=s=>P.ser[s]>0,order=()=>Object.keys(S).filter(vis).sort((a,b)=>P.ser[b]-P.ser[a]);
+const isLive=x=>!x.x&&x.ts&&Date.now()>=x.ts&&Date.now()<end(x),done=x=>Date.now()>=end(x);
+const race=e=>e.ses.find(x=>x.k=='r'&&!done(x))||e.ses.at(-1);
+const next=s=>E.filter(e=>s?e.s==s:vis(e.s)).filter(e=>!e.x&&!done(race(e))).sort((a,b)=>tm(race(a))-tm(race(b)));
+const tag=s=>`<span class="tag ${s}">${S[s].tag}</span>`;
+const star=(on,act,l)=>`<button class="ic star" aria-pressed="${!!on}" data-a="${act}" aria-label="${l}"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg></button>`;
+const hide=(h,l)=>P.spoil?`<details class="card"><summary>${l}</summary>${h}</details>`:`<div class="card">${h}</div>`;
+const today=()=>key(Date.now());
+let day=today(),ts='f1',tk='d',tab={},scrollY0=0;
+const range=e=>{if(e.rg)return e.rg;const a=dk(e.ses[0]),b=dk(e.ses.at(-1));return a==b?kd(a,{day:'numeric',month:'long'}):a.slice(0,7)==b.slice(0,7)?+a.slice(8)+'–'+kd(b,{day:'numeric',month:'long'}):kd(a,{day:'numeric',month:'short'})+' – '+kd(b,{day:'numeric',month:'short'})};
+const rnd=e=>e.lab||`Этап ${e.rd}${e.rd2?'–'+e.rd2:''} из ${e.of}`;
+const left=ms=>{const s=Math.max(0,ms/1e3|0);return[s/86400|0,(s/3600|0)%24,(s/60|0)%60,s%60]};
+const cd=x=>`<div class="cd" data-cd="${x.ts}">${['дни','часы','мин','сек'].map((l,i)=>`<span><b>${left(x.ts-Date.now())[i]}</b>${l}</span>`).join('')}</div>`;
+const when=x=>x.ts?`${cap(kd(dk(x),{weekday:'long',day:'numeric',month:'long'}))}, ${hm(x.ts)}`:`${cap(kd(x.d,{weekday:'long',day:'numeric',month:'long'}))}${done(x)?'':', время не объявлено'}`;
+const hero=(e,link)=>{const x=race(e),t=link?'a':'div';return `<${t} class="hero ${e.s}" ${link?`href="#${e.id}"`:''}><div class="pad"><b>${S[e.s].n}, ${rnd(e).toLowerCase()}</b><h1>${e.n}</h1><p>${e.tr}<br><b>${e.x?'Этап отменён':when(x)}</b></p>${x.ts&&!done(x)&&!e.x?isLive(x)?'<p class="big" style="font-size:30px;margin-top:16px">Гонка идёт</p>':cd(x):''}</div><div class="kerb"></div></${t}>`};
+const st=x=>x.x?'<span class="dim sm">Отменено</span>':isLive(x)?'<span class="live">Идёт</span>':done(x)?'<span class="dim sm">Финиш</span>':'';
+const evRow=e=>{const x=race(e);return `<a class="row" href="#${e.id}"><span class="g"><b>${e.n}</b><br><span class="dim sm">${range(e)}, ${e.tr}</span></span>${e.sp?'<span class="dim sm">Спринт</span>':''}<b class="num">${e.x?'Отмена':done(x)?'Финиш':x.ts?hm(x.ts):'—'}</b></a>`};
+
+const V={
+races(){const days=[];for(let d='2026-12-01';d<='2027-12-31';d=shift(d,1))days.push(d);if(day<days[0]||day>days.at(-1))day=days.at(-1);
+ const m={};for(const e of E)if(vis(e.s))for(const x of e.ses)(m[dk(x)]??=new Set).add(e.s);
+ const nx=next(),t=today();let h=mode('races')+annc()+`<div class="strip" id="strip">${days.map(d=>`<button data-a="day:${d}" aria-pressed="${d==day}">${d==t?'Сегодня':kd(d,{weekday:'short'})}<b>${+d.slice(8)}</b>${kd(d,{month:'short'}).replace('.','')}<span class="dots">${[...m[d]||[]].slice(0,5).map(s=>`<i class="${s}"></i>`).join('')}</span></button>`).join('')}</div>
+ <div class="bar"><h2>${cap(kd(day,{weekday:'long',day:'numeric',month:'long'}))}</h2>${day!=t?`<button class="pill" data-a="day:${t}">Сегодня</button>`:''}</div>`;
+ let any=0;const has=E.some(e=>vis(e.s)&&e.ses.some(x=>dk(x)==t));if(day==t&&!has)h+=qcard()+rcard();for(const s of order()){const r=E.filter(e=>e.s==s).flatMap(e=>e.ses.filter(x=>dk(x)==day).map(x=>[e,x])).sort((a,b)=>tm(a[1])-tm(b[1]));if(!r.length)continue;any=1;
+ h+=`<div class="card"><div class="gh">${tag(s)}<a href="#${s}">${S[s].n}</a>${star(P.ser[s]==2,'fav:'+s,'В избранное: '+S[s].n)}</div>${r.map(([e,x])=>`<a class="row" href="#${e.id}"><span class="t num">${x.ts?hm(x.ts):'—'}</span><span class="g"><b>${nm(x)}</b><br><span class="dim sm">${e.n}</span></span>${st(x)||(x.ts?'':'<span class="dim sm">Время позже</span>')}</a>`).join('')}</div>`}
+ if(day==t&&has)h+=qcard()+rcard();
+ if(!order().length)return h+`<div class="card pad"><p>Все серии скрыты.</p><p class="set"><a class="pill" href="#options">Выбрать серии</a></p></div>`;
+ if(!any)h+=`<p class="dim" style="margin-bottom:14px">В этот день сессий нет.</p>`;
+ if(nx[0]&&(!any||day==t)){const k=dk(nx[0].ses[0]);h+=`<div class="bar"><h2>Ближайшая гонка</h2><button class="pill" data-a="day:${dk(race(nx[0]))}">К дате</button></div>`+hero(nx[0],1)+`<h2 class="sec">Дальше</h2><div class="card">${nx.slice(1,6).map(e=>`<a class="row" href="#${e.id}">${tag(e.s)}<span class="g"><b>${e.n}</b><br><span class="dim sm">${range(e)}</span></span><b class="num">${race(e).ts?hm(race(e).ts):'—'}</b></a>`).join('')}</div>`}
+ return h+TG},
+tables(){const o=order().filter(s=>T[s]);if(!o.length)return '<h1 style="margin-bottom:14px">Таблицы</h1><div class="card pad"><p>Все серии скрыты.</p><p class="set"><a class="pill" href="#options">Выбрать серии</a></p></div>';if(!o.includes(ts))ts=o[0];const b=(a,on,l)=>`<button class="pill" data-a="${a}" aria-pressed="${on}">${l}</button>`;return `<h1 style="margin-bottom:14px">Таблицы</h1><div class="tabs">${o.map(s=>b('ts:'+s,ts==s,S[s].n)).join('')}</div><div class="tabs">${b('tk:d',tk=='d',S[ts].dl||'Пилоты')}${b('tk:t',tk=='t',S[ts].tl||'Команды')}</div>`+(ts=='f1'?'<a class="card row qz" href="#title"><span class="g"><b class="big">Калькулятор титула</b><br><span class="sm">У кого были шансы на каждом этапе 2026</span></span></a>':'')+standings(ts,tk)},
+series(){return `<h1 style="margin-bottom:14px">Серии</h1><div class="card">${Object.keys(S).map(s=>{const e=next(s)[0];return `<div class="row">${tag(s)}<a class="g" href="#${s}"><b>${S[s].n}</b><br><span class="dim sm">${e?'Дальше: '+e.n+', '+range(e):'Сезон завершён'}</span></a>${star(P.ser[s]==2,'fav:'+s,'В избранное: '+S[s].n)}</div>`}).join('')}</div>`},
+favs(){const f=Object.keys(S).filter(s=>P.ser[s]==2);let h='<h1 style="margin-bottom:14px">Избранное</h1>';if(!f.length&&!P.who.length&&!myPred())return h+'<div class="card pad"><h3>Пока пусто</h3><p class="dim" style="margin-top:6px">Нажми звезду у серии, пилота или команды, и они появятся здесь.</p><p class="set"><a class="pill" href="#series">К сериям</a></p></div>';
+ f.forEach(s=>{const e=next(s)[0];if(e)h+=hero(e,1)});h+=myPred();
+ if(P.who.length){let b='';for(const s in T)for(const k of['d','t']){const r=rows(s,k).filter(r=>P.who.includes(s+k+r[1]));if(r.length)b+=`<h2 class="sec">${S[s].n}: ${k=='d'?'пилоты':(S[s].tl||'Команды').toLowerCase()}</h2>`+hide(table(s,k,r),'Показать места и очки')}h+=b}return h},
+options(){const o=[[2,'Избранная'],[1,'Слежу'],[0,'Скрыта']],b=(a,on,l)=>`<button class="pill" data-a="${a}" aria-pressed="${on}">${l}</button>`;return `<h1 style="margin-bottom:14px">Настройки</h1>${own?'<a class="card row qz" href="#admin"><span class="g"><b class="big">Админка</b><br><span class="sm">Время, эфиры, итоги, объявление</span></span></a>':''}${Object.keys(S).map(s=>`<div class="card pad"><div class="meta">${tag(s)}<b>${S[s].n}</b></div><div class="set">${o.map(([v,l])=>b(`ser:${s}:${v}`,P.ser[s]==v,l)).join('')}</div></div>`).join('')}
+ <div class="card pad"><b>Скрывать результаты</b><p class="dim sm">Места и очки откроются только по нажатию.</p><div class="set">${b('spoil:1',P.spoil,'Скрывать')}${b('spoil:0',!P.spoil,'Показывать')}</div></div>
+ <div class="card pad"><b>Время</b><div class="set">${b('tz:msk',P.tz=='msk','Москва')}${b('tz:dev',P.tz=='dev','Как на устройстве')}</div></div>
+ <p class="dim sm">Черновик. Данные на 28 декабря 2026. Настройки хранятся на этом устройстве. Неофициальный проект, не связан с организаторами серий и FIA.</p>`}
+};
+const rows=(s,k)=>T[s][k].split(';').map((r,i)=>[i+1,...r.split('|')]);
+const team=t=>`<span class="tm"><i style="background:${TC[t]||'#888'}"></i>${t}</span>`;
+const table=(s,k,r)=>`<table><thead><tr><th>№</th><th>${k=='d'?s=='wec'?'Экипаж':'Пилот':S[s].tl?'Марка':'Команда'}</th><th class="r">Очки</th><th></th></tr></thead><tbody>${r.map(r=>`<tr><td class="num">${r[0]}</td><td><b>${r[1]}</b>${k=='d'?team(r[2]):''}</td><td class="r num">${r.at(-1)}</td><td class="st">${star(P.who.includes(s+k+r[1]),'who:'+s+k+r[1],'В избранное: '+r[1])}</td></tr>`).join('')}</tbody></table>`;
+const tabs=(id,l)=>`<div class="tabs">${l.map(([k,n])=>`<button class="pill" data-a="tab:${id}:${k}" aria-pressed="${tab[id]==k}">${n}</button>`).join('')}</div>`;
+// Серия за минуту: n — название, tag — метка, rows — [заголовок, текст]
+const INFO={
+f1:{rows:[['Что это','Главный чемпионат мира на машинах с открытыми колёсами. Сезон 2027: 24 этапа, 10 из них со спринтом. 11 команд, по два пилота.'],['Машина','Гибрид: двигатель V6 до 420 кВт и электромотор до 300 кВт. В 2027 году бензин даёт около 58% мощности, электричество около 42%.'],['Формат','Гонка 290 км, в Монако 260. Раньше было 305, большинство гонок станет на 2–3 круга короче. На спринт-уикенде ещё одна короткая гонка в субботу.'],['Главная фишка','Режим обгона: рядом с соперником электромотор может выдать до 350 кВт вместо 300.'],['За чем следить','Заряд батареи и износ шин. По ним видно, кто атакует, а кто скоро сдастся.']],ch:'Кими Антонелли, Mercedes. Кубок конструкторов: Mercedes'},
+fe:{rows:[['Что это','Чемпионат мира на электрических формулах. Сезон 2027: 21 гонка в 13 городах.'],['Машина','GEN4: до 600 кВт, постоянный полный привод, максимальная скорость 335 км/ч, 0–100 за 1,8 секунды.'],['Формат','Обычная гонка длится 40–45 минут, короткая Unleashed 25–30. На сдвоенных этапах проводят обе. Квалификация: группы, потом дуэли на вылет.'],['Главная фишка','Режим атаки: 600 кВт вместо гоночных 450. Чтобы включить, надо проехать через зону в стороне от быстрой траектории и потерять время.'],['За чем следить','Остаток заряда. В обычной гонке есть обязательная зарядка: около 30 секунд, плюс 10% батареи.']],ch:'Паскаль Верляйн, Porsche. Командный зачёт: Jaguar'},
+f2:{n:'Формула 2',tag:'F2',rows:[['Что это','Последняя ступень перед F1. Сезон 2027: 14 этапов, все в уикенды Гран-при.'],['Машина','У всех одинаковая: шасси Dallara и турбомотор V6 примерно на 620 л. с. Решают пилот и настройки.'],['Формат','Две гонки: спринт в субботу и основная в воскресенье. В основной нужен пит-стоп.'],['Главная фишка','В спринте первая десятка квалификации стартует в обратном порядке, и быстрым приходится прорываться.'],['За чем следить','Кто из них окажется в F1. Через Ф2 прошли Леклер, Расселл, Норрис и Пиастри.']],ch:'Алекс Данн, Rodin. Командный зачёт: Campos'},
+f3:{n:'Формула 3',tag:'F3',rows:[['Что это','Ступень перед Ф2. Сезон 2027: 10 этапов в уикенды Гран-при.'],['Машина','Одинаковые Dallara с атмосферным V6 примерно на 380 л. с.'],['Формат','Две гонки за уикенд: спринт в субботу и основная в воскресенье. Обязательных пит-стопов нет.'],['Главная фишка','Самый плотный пелотон в паддоке F1: 30 машин, разрывы в квалификации часто меньше секунды.'],['За чем следить','Имена. Через два-три года многие из них будут в Ф2 или F1.']],ch:'Уго Угочукву, Campos. Командный зачёт: Campos'},
+wec:{n:'WEC',tag:'WEC',rows:[['Что это','Чемпионат мира по гонкам на выносливость. Сезон 2027: 9 этапов, старт в Катаре 27 марта. Главный: 24 часа Ле-Мана, 12–13 июня.'],['Машины','Два класса на одной трассе: прототипы Hypercar и LMGT3 на базе дорожных суперкаров. В 2027 году в Hypercar приходят Ford и McLaren, уходят Alpine и Peugeot.'],['Формат','Гонки в основном от 6 до 24 часов. За рулём одной машины обычно меняются три пилота.'],['Главная фишка','У каждого класса своя гонка и свой победитель. Hypercar постоянно обгоняют GT3, и ошибка в трафике стоит часов работы.'],['За чем следить','Позиция внутри класса и число пит-стопов: общий порядок до последних часов обманчив.']],ch:'Hypercar: Буэми, Хартли и Хиракава, Toyota. LMGT3: Джонни Эдгар, TF Sport'},
+n24:{n:'24 часа Нюрбургринга',tag:'N24',rows:[['Что это','Суточная гонка на GT и туринге, проводится с 1970 года. В 2027-м пройдёт 27–30 мая.'],['Трасса','Северная петля вместе с трассой Гран-при: 25,378 км, больше 170 поворотов, перепад высот до 290 м.'],['Кто едет','В 2026 году стартовали 159 машин, классов больше 20: от GT3 до почти серийных.'],['Главная фишка','Быстрые GT3 сутки обгоняют медленные машины, в том числе ночью. На одном конце круга может лить, на другом сухо.'],['За чем следить','Класс SP9, это и есть GT3: борьба за общую победу обычно идёт там.']],ch:'Энгель, Штольц, Шиллер и Мартен, Mercedes-AMG: 156 кругов, 3 959 км',chl:'Победители 2026'},
+imsa:{n:'IMSA',tag:'IMSA',rows:[['Что это','Главный американский чемпионат по гонкам на выносливость. Сезон 2027: 11 этапов.'],['Машины','Четыре класса сразу: прототипы GTP и LMP2, а также GTD Pro и GTD на машинах GT3. GTP строят по тем же правилам, что Hypercar в WEC.'],['Формат','Есть длинные гонки и спринты меньше трёх часов. Самые известные: 24 часа Дейтоны (28–31 января), 12 часов Себринга, 10-часовой Petit Le Mans.'],['Главная фишка','Частые жёлтые флаги собирают поле вместе, поэтому даже суточная гонка нередко решается в последний час.'],['За чем следить','Кто сохранил машину и тормоза к финальному рестарту.']],ch:'GTP: Cadillac Whelen №31. Марки: Cadillac'},
+motogp:{n:'MotoGP',tag:'MGP',rows:[['Что это','Чемпионат мира по шоссейным гонкам на мотоциклах. Сезон 2027: 22 этапа, старт в Таиланде 7 марта.'],['Мотоцикл','С 2027 года моторы 850 см³ вместо 1000, минимальный вес 153 кг, шины Pirelli вместо Michelin.'],['Формат','В субботу спринт, в воскресенье Гран-при. Победа в спринте даёт 12 очков, в главной гонке 25.'],['Главная фишка','Новые правила для всех сразу: запрещены устройства, опускающие мотоцикл, и урезана аэродинамика. Расклад сил может поменяться.'],['За чем следить','Шины в последней трети гонки: кто их сберёг, тот и атакует.']],ch:'Марк Маркес. Кубок конструкторов: Aprilia'}};
+const SOON=Object.keys(INFO).filter(k=>!S[k]);
+const about=k=>{const i=INFO[k];return `<div class="card"><dl class="inf">${i.rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`+hide(`<dl class="inf"><div><dt>${i.chl||'Последние чемпионы'}</dt><dd>${i.ch}</dd></div></dl>`,'Показать '+(i.chl?'победителей':'чемпионов'))};
+const soonPage=k=>`<p style="margin-bottom:14px"><a class="pill" href="#series">Все серии</a></p><div class="meta" style="margin-bottom:8px"><span class="tag ${k}">${INFO[k].tag}</span><h1>${INFO[k].n}</h1></div><p class="dim" style="margin-bottom:14px">Календарь и таблицы появятся позже.</p>`+about(k)+TG;
+const serPage=s=>{tab[s]??='cal';const t=tab[s];let h=`<div class="bar"><div class="meta">${tag(s)}<h1>${S[s].n}</h1></div>${star(P.ser[s]==2,'fav:'+s,'В избранное')}</div>`+tabs(s,[['cal','Календарь'],...(T[s]?[['d',S[s].dl||'Пилоты'],['t',S[s].tl||'Команды']]:[]),['inf','О серии']]);if(t=='inf')return h+about(s);
+ if(t=='cal'){let m='';for(const e of E.filter(e=>e.s==s&&!e.past)){const k=cap(kd(dk(race(e)),{month:'long'}));if(k!=m){h+=(m?'</div>':'')+`<h2 class="sec">${k}</h2><div class="card">`;m=k}h+=evRow(e)}h+='</div>';const p=E.filter(e=>e.s==s&&e.past);return h+(p.length?`<h2 class="sec">Прошлый сезон</h2><div class="card">${p.map(evRow).join('')}</div>`:'')+'<div class="sec"></div>'+TG}
+ return h+standings(s,t)};
+const standings=(s,k)=>`<p class="dim" style="margin-bottom:10px">Сезон ${T[s].y}. ${S[s].cls?S[s].cls+' ':''}Таблица ${S[s].season} появится после первой гонки.</p>`+hide(table(s,k,rows(s,k)),'Показать таблицу');
+const gcal=(e,x)=>{const z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(S[e.s].tag+': '+e.n+', '+nm(x).toLowerCase())+'&dates='+z(x.ts)+'/'+z(end(x))+'&location='+encodeURIComponent(e.tr)};
+// Где смотреть: общая ссылка на сообщество; e.watch — ссылка на конкретный эфир этапа, если есть
+const WATCH='https://vk.com/be_on_edge';
+const watch=e=>e.x||done(race(e))?'':`<a class="card row" href="${e.watch||WATCH}" target="_blank" rel="noopener"><svg class="i" style="flex:none;color:#5cb8ff" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span class="g"><span class="dim sm">Где смотреть</span><br><b>Be on Edge</b><br><span class="dim sm">${e.watch?'Эфир этапа':'Сообщество ВКонтакте'}</span></span><span class="pill">Открыть</span></a>`;
+const evPage=e=>{const id=e.id;tab[id]??=e.res?'res':'ses';const x=race(e);let h=`<p style="margin-bottom:6px"><a class="pill" href="#${e.s}">Календарь ${S[e.s].tag}</a></p>`+hero(e)+watch(e)+(e.note?`<p class="card pad">${e.note}</p>`:'')+`<div id="scale">${scale(e)}</div>`+predict(e)+rate(e)+tabs(id,[...(e.res?[['res','Результаты'],...(e.txt||e.mom?[['mom','Ход гонки']]:[])]:[['ses','Расписание']]),['inf','Об этапе']]);
+ const t=tab[id];
+ if(t=='res')return h+hide(`<table><thead><tr><th>№</th><th>Пилот</th></tr></thead><tbody>${e.res.map((r,i)=>{r=r.split('|');return `<tr><td class="num">${i+1}</td><td><b>${r[0]}</b>${r[1]?team(r[1]):''}</td></tr>`}).join('')}</tbody></table>`,'Показать результаты');
+ if(t=='mom')return h+hide(`<div class="pad"><h3>${e.txt||'Ход гонки'}</h3></div>${(e.mom||[]).map(m=>`<div class="row"><p>${m}</p></div>`).join('')}`,'Показать, что произошло');
+ if(t=='ses'){let d='';for(const x of e.ses){if(dk(x)!=d){h+=(d?'</div>':'')+`<h3 class="sec">${cap(kd(dk(x),{weekday:'long',day:'numeric',month:'long'}))}</h3><div class="card">`;d=dk(x)}
+ h+=`<div class="row"><span class="t num">${x.ts?hm(x.ts):'—'}</span><span class="g"><b>${nm(x)}</b><br><span class="dim sm">${x.ts?'На трассе '+fmt(x.ts+(e.id=='f1-3'&&x.k!='r'?11:e.off)*H,{hour:'2-digit',minute:'2-digit'},'UTC'):'Время ещё не объявлено'}</span></span>${st(x)||(x.ts?`<a class="ic" href="${gcal(e,x)}" target="_blank" rel="noopener" aria-label="Добавить в Google Календарь: ${nm(x)}"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg></a>`:'')}</div>`}h+='</div>';
+ return h+`<p class="dim sm">Время ${P.tz=='msk'?'московское':'твоего устройства'}. Кнопка справа добавляет сессию в Google Календарь.</p>`}
+ return h+`<div class="card pad"><dl class="kv"><dt>Страна</dt><dd>${e.c}</dd><dt>Трасса</dt><dd>${e.tr}</dd><dt>Этап</dt><dd>${e.lab||e.rd+(e.rd2?'–'+e.rd2:'')+' из '+e.of}</dd><dt>Формат</dt><dd>${e.fmt?e.fmt:e.sp?'Со спринтом':e.rd2?'Две гонки':'Одна гонка'}</dd>${e.warn?'<dt>Статус</dt><dd>'+(typeof e.warn=='string'?e.warn:'Предварительно: трасса ждёт омологации FIA')+'</dd>':''}</dl><p class="set"><a class="pill" href="${S[e.s].site}" target="_blank" rel="noopener">Официальный сайт</a></p></div>`};
+// Квиз-стоп: пилоты — фамилия берётся из таблиц T; здесь страна, часть света, дата рождения
+const QB={'Кими Антонелли':'Италия|Европа|2006-08-25','Макс Ферстаппен':'Нидерланды|Европа|1997-09-30','Джордж Расселл':'Великобритания|Европа|1998-02-15','Ландо Норрис':'Великобритания|Европа|1999-11-13','Льюис Хэмилтон':'Великобритания|Европа|1985-01-07','Шарль Леклер':'Монако|Европа|1997-10-16','Оскар Пиастри':'Австралия|Океания|2001-04-06','Исак Хаджар':'Франция|Европа|2004-09-28','Лиам Лоусон':'Новая Зеландия|Океания|2002-02-11','Пьер Гасли':'Франция|Европа|1996-02-07','Арвид Линдблад':'Великобритания|Европа|2007-08-08','Франко Колапинто':'Аргентина|Южная Америка|2003-05-27','Оливер Берман':'Великобритания|Европа|2005-05-08','Габриэл Бортолето':'Бразилия|Южная Америка|2004-10-14','Нико Хюлькенберг':'Германия|Европа|1987-08-19','Карлос Сайнс':'Испания|Европа|1994-09-01','Эстебан Окон':'Франция|Европа|1996-09-17','Фернандо Алонсо':'Испания|Европа|1981-07-29','Александер Албон':'Таиланд|Азия|1996-03-23','Лэнс Стролл':'Канада|Северная Америка|1998-10-29','Валттери Боттас':'Финляндия|Европа|1989-08-28','Серхио Перес':'Мексика|Северная Америка|1990-01-26',
+'Паскаль Верляйн':'Германия|Европа|1994-10-18','Джейк Деннис':'Великобритания|Европа|1995-06-16','Митч Эванс':'Новая Зеландия|Океания|1994-06-24','Оливер Роуленд':'Великобритания|Европа|1992-08-10','Эдоардо Мортара':'Швейцария|Европа|1987-01-12','Антониу Феликс да Кошта':'Португалия|Европа|1991-08-31','Ник де Врис':'Нидерланды|Европа|1995-02-06','Ник Кэссиди':'Новая Зеландия|Океания|1994-08-19','Нико Мюллер':'Швейцария|Европа|1992-02-25','Себастьен Буэми':'Швейцария|Европа|1988-10-31','Тейлор Барнард':'Великобритания|Европа|2004-06-01','Жан-Эрик Вернь':'Франция|Европа|1990-04-25','Пепе Марти':'Испания|Европа|2005-06-13','Фелипе Другович':'Бразилия|Южная Америка|2000-05-23','Дэн Тиктум':'Великобритания|Европа|1999-06-08','Йоэль Эрикссон':'Швеция|Европа|1998-06-28','Лукас ди Грасси':'Бразилия|Южная Америка|1984-08-11','Максимилиан Гюнтер':'Германия|Европа|1997-07-02','Норман Нато':'Франция|Европа|1992-07-08','Зейн Мэлони':'Барбадос|Северная Америка|2003-10-02'};
+// трасса | страна | часть света | км | повороты | направление | год дебюта в F1 | серии в сезоне 2027
+const QT=`Сахир|Бахрейн|Азия|5.412|15|По часовой|2004|f1
+Джидда Корниш|Саудовская Аравия|Азия|6.174|27|Против|2021|f1 fe
+Альберт-Парк|Австралия|Океания|5.278|14|По часовой|1996|f1
+Судзука|Япония|Азия|5.807|18|Восьмёрка|1987|f1
+Шанхай|Китай|Азия|5.451|16|По часовой|2004|f1 fe
+Майами|США|Северная Америка|5.412|19|Против|2022|f1 fe
+Трасса Жиля Вильнёва|Канада|Северная Америка|4.361|14|По часовой|1978|f1
+Монте-Карло|Монако|Европа|3.337|19|По часовой|1950|f1 fe
+Алгарве|Португалия|Европа|4.653|15|По часовой|2020|f1
+Сильверстоун|Великобритания|Европа|5.891|18|По часовой|1950|f1
+Ред Булл Ринг|Австрия|Европа|4.318|10|По часовой|1970|f1
+Спа-Франкоршам|Бельгия|Европа|7.004|19|По часовой|1950|f1
+Хунгароринг|Венгрия|Европа|4.381|14|По часовой|1986|f1
+Монца|Италия|Европа|5.793|11|По часовой|1950|f1
+Мадринг|Испания|Европа|5.414|22|По часовой|2026|f1
+Баку|Азербайджан|Азия|6.003|20|Против|2016|f1
+Истанбул Парк|Турция|Азия|5.338|14|Против|2005|f1
+Марина-Бэй|Сингапур|Азия|4.940|19|Против|2008|f1
+Трасса Америк|США|Северная Америка|5.513|20|Против|2012|f1 fe
+Трасса братьев Родригес|Мексика|Северная Америка|4.304|17|По часовой|1963|f1 fe
+Интерлагос|Бразилия|Южная Америка|4.309|15|Против|1973|f1
+Лас-Вегас-Стрип|США|Северная Америка|6.201|17|Против|2023|f1
+Лусаил|Катар|Азия|5.419|16|По часовой|2021|f1
+Яс Марина|ОАЭ|Азия|5.281|16|Против|2009|f1
+Зандворт|Нидерланды|Европа|4.259|14|По часовой|1952|fe`;
+const QA={};
+for(const s of['f1','fe'])rows(s,'d').forEach(([p,n,t,pt])=>{if(QB[n]){const[c,w,b]=QB[n].split('|');QA[n]={k:'d',n,s:[s],t,c,w,b,p,pt}}});
+QT.split('\n').forEach(l=>{const[n,c,w,km,tu,dir,y,s]=l.split('|');QA[n]={k:'t',n,c,w,km:+km,tu:+tu,dir,y:+y,s:s.split(' ')}});
+// Гонщики новых серий: имя:страна:дата рождения (дата есть только у MotoGP)
+const CN={ES:'Испания|Европа',IT:'Италия|Европа',JP:'Япония|Азия',ZA:'ЮАР|Африка',FR:'Франция|Европа',BR:'Бразилия|Южная Америка',AU:'Австралия|Океания',TR:'Турция|Азия',IE:'Ирландия|Европа',BG:'Болгария|Европа',MX:'Мексика|Северная Америка',SE:'Швеция|Европа',NO:'Норвегия|Европа',NL:'Нидерланды|Европа',PY:'Парагвай|Южная Америка',IN:'Индия|Азия',TH:'Таиланд|Азия',DE:'Германия|Европа',GB:'Великобритания|Европа',PL:'Польша|Европа',US:'США|Северная Америка',FI:'Финляндия|Европа',DK:'Дания|Европа',AR:'Аргентина|Южная Америка',NZ:'Новая Зеландия|Океания',CH:'Швейцария|Европа',BE:'Бельгия|Европа',AT:'Австрия|Европа',CN:'Китай|Азия'};
+const QX={motogp:'Марк Маркес:ES:1993-02-17,Марко Беццекки:IT:1998-11-12,Хорхе Мартин:ES:1998-01-29,Педро Акоста:ES:2004-05-25,Аи Огура:JP:2001-01-26,Фабио Ди Джаннантонио:IT:1998-10-10,Рауль Фернандес:ES:2000-10-23,Алекс Маркес:ES:1996-04-23,Франческо Баньяя:IT:1997-01-14,Энеа Бастианини:IT:1997-12-30,Фермин Альдегер:ES:2005-04-05,Брэд Биндер:ZA:1995-08-11,Лука Марини:IT:1997-08-10,Фабио Куартараро:FR:1999-04-20,Диогу Морейра:BR:2004-04-23,Франко Морбиделли:IT:1994-12-04,Йоханн Зарко:FR:1990-07-16,Жоан Мир:ES:1997-09-01,Джек Миллер:AU:1995-01-18,Алекс Ринс:ES:1995-12-08,Топрак Разгатлыоглу:TR:1996-10-16,Маверик Виньялес:ES:1995-01-12',
+f2:'Алекс Данн:IE,Никола Цолов:BG,Рафаэл Камара:BR,Габриэле Мини:IT,Ноэль Леон:MX,Дино Беганович:SE,Мартиниус Стенсхорне:NO,Лоренс ван Хупен:NL,Джошуа Дюрксен:PY,Куш Майни:IN,Ритомо Мията:JP,Тасанапол Интхрапхувасак:TH,Оливер Гёте:DE,Джон Беннетт:GB,Рафаэль Вильягомес:MX,Роман Билински:PL',
+f3:'Уго Угочукву:US,Фредди Слейтер:GB,Туукка Тапонен:FI,Тайто Като:JP,Теофиль Наэль:FR,Педро Клерот:BR,Эрнесто Ривера:MX,Брандо Бадоер:IT,Хию Ямакоси:JP,Ноа Стрёмстед:DK,Бруно дель Пино:ES,Мацей Гладыш:PL,Маттиа Колнаги:AR,Дзин Накамура:JP'};
+const QW='Брендон Хартли:NZ:1,Рё Хиракава:JP:1,Майк Конвей:GB:2,Камуи Кобаяси:JP:2,Кевин Магнуссен:DK:3,Эрл Бэмбер:NZ:4,Себастьен Бурдэ:FR:4,Робин Фрейнс:NL:5,Рене Раст:DE:5,Дрис Вантор:BE:6,Джек Эйткен:GB:7,Джеймс Каладо:GB:8,Антонио Джовинацци:IT:8,Алессандро Пьер Гуиди:IT:8,Антонио Фуоко:IT:9,Мигель Молина:ES:9,Никлас Нильсен:DK:9,Шелдон ван дер Линде:ZA:10,Уилл Стивенс:GB:11,Фердинанд Габсбург:AT:12,Шарль Милези:FR:12,Виктор Мартен:FR:13,Фил Хансон:GB:14,Роберт Кубица:PL:14,Е Ифэй:CN:14';
+const QT2=`Имола|Италия|Европа|4.909|19|Против|1980|wec
+Сарта, Ле-Ман|Франция|Европа|13.626|38|По часовой|0|wec
+Фудзи|Япония|Азия|4.563|16|По часовой|1976|wec
+Дейтона|США|Северная Америка|5.73|12|Против|0|imsa
+Себринг|США|Северная Америка|6.019|17|По часовой|1959|imsa
+Лонг-Бич|США|Северная Америка|3.167|11|По часовой|1976|imsa
+Лагуна-Сека|США|Северная Америка|3.602|11|Против|0|imsa
+Уоткинс-Глен|США|Северная Америка|5.552|11|По часовой|1961|imsa
+Моспорт|Канада|Северная Америка|3.957|10|По часовой|1967|imsa
+Роуд Америка|США|Северная Америка|6.515|14|По часовой|0|imsa
+Роуд Атланта|США|Северная Америка|4.088|12|По часовой|0|imsa
+Бурирам|Таиланд|Азия|4.554|12|По часовой|0|motogp
+Херес|Испания|Европа|4.428|13|По часовой|1986|motogp
+Муджелло|Италия|Европа|5.245|15|По часовой|2020|motogp
+Барселона|Испания|Европа|4.657|14|По часовой|1991|motogp
+Ассен|Нидерланды|Европа|4.542|18|По часовой|0|motogp
+Заксенринг|Германия|Европа|3.671|13|Против|0|motogp
+Брно|Чехия|Европа|5.403|14|По часовой|0|motogp
+Мизано|Италия|Европа|4.226|16|По часовой|0|motogp
+Арагон|Испания|Европа|5.077|17|Против|0|motogp
+Мотеги|Япония|Азия|4.801|14|По часовой|0|motogp
+Сепанг|Малайзия|Азия|5.543|15|По часовой|1999|motogp
+Мандалика|Индонезия|Азия|4.301|17|По часовой|0|motogp
+Валенсия|Испания|Европа|4.005|14|Против|0|motogp`;
+for(const s in QX){const R=Object.fromEntries(rows(s,'d').map(r=>[r[1],r]));QX[s].split(',').forEach(x=>{const[n,cc,b]=x.split(':'),r=R[n];if(r&&!QA[n]){const[c,w]=CN[cc].split('|');QA[n]={k:'d',n,s:[s],t:r[2],c,w,b,p:r[0],pt:r[3]}}})}
+{const R=rows('wec','d');QW.split(',').forEach(x=>{const[n,cc,p]=x.split(':'),r=R[p-1],[c,w]=CN[cc].split('|');if(!QA[n])QA[n]={k:'d',n,s:['wec'],t:r[2],c,w,p:r[0],pt:r[3]}})}
+QT2.split('\n').forEach(l=>{const[n,c,w,km,tu,dir,y,s]=l.split('|');QA[n]={k:'t',n,c,w,km:+km,tu:+tu,dir,y:+y,s:[s]}});
+for(const [s,l] of Object.entries({f2:JR.map(x=>x[2]),f3:JR.filter(x=>x[4]).map(x=>x[2]),wec:['Лусаил','Сильверстоун','Спа-Франкоршам','Интерлагос','Трасса Америк','Сахир'],motogp:['Лусаил','Трасса Америк','Сильверстоун','Ред Булл Ринг','Алгарве']}))l.forEach(n=>QA[n].s.push(s));
+
+const QN=Object.keys(QA),pl=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const mday=()=>key(Date.now(),'Europe/Moscow'),dno=d=>Math.round((noon(d)-noon('2026-12-27'))/DAY);
+const age=(a,d)=>+d.slice(0,4)-a.b.slice(0,4)-(d.slice(5)<a.b.slice(5)?1:0);
+const mix=(l,seed)=>{let x=seed*2654435761>>>0||1;const r=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/2**32};l=[...l];for(let i=l.length-1;i>0;i--){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const pickQ=(l,n,seed)=>mix(l,seed+Math.floor(n/l.length)*97)[(n%l.length+l.length)%l.length];
+const makeDay=d=>{const n=dno(d),even=n%2==0,of=(k,ss)=>QN.filter(x=>QA[x].k==k&&QA[x].s.some(s=>ss.includes(s)));
+ const a=pickQ(of(even?'d':'t',Object.keys(S).filter(s=>s!='f3')),Math.floor(n/2),11);
+ const mine=order().length?order():Object.keys(S),md=mine.filter(s=>of('d',[s]).length),w=mix((md.length?md:['f1']).flatMap(s=>P.ser[s]==2?[s,s,s]:[s]),n+501)[0];
+ const own=(k,ss,seed)=>{const l=of(k,ss);const x=pickQ(l,n,seed);return x!=a?x:l[(l.indexOf(x)+1)%l.length]};
+ return[{a,g:[]},{a:own('d',[w],23),g:[]},{a:own('t',mine,37),g:[]}]};
+let Q={day:'',q:[],st:{n:0,w:0,run:0,best:0,last:''},me:{n:0,w:0}},qi=0,qf='';
+try{const o=JSON.parse(localStorage.getItem('racetab-quiz')||'{}');const int=x=>Number.isInteger(x)&&x>=0?x:0;
+ if(o.day&&Array.isArray(o.q)&&o.q.length==3&&o.q.every(q=>QA[q?.a]&&Array.isArray(q.g)&&q.g.every(g=>QA[g]))){Q.day=String(o.day);Q.q=o.q}
+ for(const k of['n','w','run','best'])Q.st[k]=int(o.st?.[k]);if(/^\d{4}-\d\d-\d\d$/.test(o.st?.last))Q.st.last=o.st.last;Q.me={n:int(o.me?.n),w:int(o.me?.w)}}catch{}
+const qsave=()=>{try{localStorage.setItem('racetab-quiz',JSON.stringify(Q))}catch{}};
+const qday=()=>{const d=mday();if(Q.day!=d||!Q.q.length){Q.day=d;Q.q=makeDay(d);qf=''}else if(!Q.q[1].g.length&&!Q.q[2].g.length){const f=makeDay(d);Q.q[1]=f[1];Q.q[2]=f[2]}};
+const won=q=>q.g.includes(q.a),over=q=>won(q)||q.g.length>=6;
+const comp=(g,a)=>{const eq=(l,x,y,near)=>({l,v:x,r:x===y?2:near?1:0}),num=(l,x,y,d,f=x=>x)=>({l,v:f(x),r:x===y?2:Math.abs(x-y)<=d?1:0,up:x===y?'':y>x?'↑':'↓'});
+ return a.k=='d'?[eq('Серия',S[g.s[0]].tag,S[a.s[0]].tag),eq('Команда',g.t,a.t),eq('Страна',g.c,a.c,g.w==a.w),...(a.b?[g.b?num('Возраст',age(g,Q.day),age(a,Q.day),2):{l:'Возраст',v:'—',r:0}]:[]),num('Место',g.p,a.p,2)]
+ :[eq('Страна',g.c,a.c,g.w==a.w),num('Длина, км',g.km,a.km,.3,x=>x.toFixed(1).replace('.',',')),num('Повороты',g.tu,a.tu,2),eq('Движение',g.dir,a.dir),g.y&&a.y?num('Дебют в F1',g.y,a.y,5):{l:'Дебют в F1',v:g.y||'не было',r:g.y==a.y?2:0}]};
+const hints=a=>a.k=='d'?['Выступает в серии «'+S[a.s[0]].n+'»','Часть света: '+a.w,'В прошлом сезоне набрал '+pl(+a.pt,'очко','очка','очков'),'Страна: '+a.c,(l=>l.length?'Тоже выступает за '+a.t+': '+l.slice(0,3).join(', '):'Команда: '+a.t)(QN.filter(n=>QA[n].k=='d'&&QA[n].t==a.t&&QA[n].s[0]==a.s[0]&&n!=a.n))]
+ :['Часть света: '+a.w,'Длина круга: '+String(a.km).replace('.',',')+' км',pl(a.tu,'поворот','поворота','поворотов')+', '+({'По часовой':'едут по часовой стрелке','Против':'едут против часовой стрелки'}[a.dir]||'трасса в форме восьмёрки'),'В сезоне 2027 принимает: '+a.s.map(s=>S[s].n).join(' и '),'Страна: '+a.c];
+// Трассы, где F1 была раньше, но в календаре 2027 её нет
+const F1OLD={'Имола':'F1 гонялась здесь с 1980 по 2025 год, с перерывом','Фудзи':'F1 была здесь четыре раза: в 1976, 1977, 2007 и 2008 годах','Себринг':'F1 была здесь один раз, в 1959 году','Лонг-Бич':'F1 гонялась здесь с 1976 по 1983 год','Уоткинс-Глен':'F1 гонялась здесь с 1961 по 1980 год','Моспорт':'F1 приезжала сюда с 1967 по 1977 год, но не каждый сезон','Херес':'F1 гонялась здесь в 1986–1990, 1994 и 1997 годах','Муджелло':'F1 была здесь один раз, в 2020 году: Гран-при Тосканы','Барселона':'F1 гонялась здесь с 1991 по 2026 год','Сепанг':'F1 гонялась здесь с 1999 по 2017 год','Зандворт':'F1 гонялась здесь с 1952 по 2026 год, с большим перерывом'};
+const fact=a=>a.k!='t'?'':(a.s.includes('f1')?'Первая гонка F1 здесь прошла в '+a.y+' году':F1OLD[a.n]||'Гонок F1 здесь не было')+'. В сезоне 2027 принимает: '+a.s.map(s=>S[s].n).join(', ')+'.';
+const sq=(q)=>q.g.map(g=>comp(QA[g],QA[q.a]).map(c=>['⬛','🟨','🟩'][c.r]).join('')).join('\n');
+const QL=['Общая','Твоя: пилот','Твоя: трасса'];
+const share=i=>`RaceTab, Квиз-стоп ${kd(Q.day,{day:'numeric',month:'long'})}\n${i?QL[i]:'Общая загадка: '+(QA[Q.q[0].a].k=='d'?'пилот':'трасса')}, ${won(Q.q[i])?Q.q[i].g.length:'X'}/6\n${sq(Q.q[i])}`;
+const qcard=()=>{qday();const n=Q.q.filter(over).length;return `<a class="card row qz" href="#quiz"><span class="g"><b class="big">Квиз-стоп</b><br><span class="sm">${n==3?'Всё решено, новые загадки в полночь по Москве':n?'Осталось загадок: '+(3-n):'Три загадки на сегодня'}</span></span><span class="qd">${Q.q.map(q=>`<i class="${over(q)?won(q)?'ok':'no':''}"></i>`).join('')}</span></a>`};
+const qlist=()=>{const q=Q.q[qi],a=QA[q.a],f=qf.trim().toLowerCase().replace(/ё/g,'е'),mine=order().length?order():Object.keys(S);
+ const l=QN.filter(n=>QA[n].k==a.k&&!q.g.includes(n)&&(qi==0||a.k=='t'||QA[n].s[0]==a.s[0])&&n.toLowerCase().replace(/ё/g,'е').includes(f)).sort((x,y)=>x.localeCompare(y,'ru'));
+ return l.map(n=>`<button class="row" data-a="qg:${n}"><span class="g">${n}</span>${a.k=='d'&&!qi?tag(QA[n].s[0]):''}</button>`).join('')||'<p class="pad dim">Никого не нашлось. Проверь написание.</p>'};
+V.quiz=()=>{qday();const q=Q.q[qi],a=QA[q.a],n=q.g.length,o=over(q),h=hints(a);
+ return `<h1>Квиз-стоп</h1><p class="dim" style="margin:6px 0 14px">${a.k=='d'?'Угадай пилота прошлого сезона':'Угадай трассу'} за 6 попыток. За каждый промах открывается подсказка.</p>
+ <div class="tabs">${QL.map((l,i)=>`<button class="pill" data-a="qi:${i}" aria-pressed="${i==qi}">${l}${over(Q.q[i])?won(Q.q[i])?' ✓':' ✕':''}</button>`).join('')}</div>
+ ${o?`<div class="card pad res" id="qres" tabindex="-1"><p>${won(q)?'Угадал с попытки '+n:'Не угадал. Ответ:'}</p><h2 style="font-size:34px;margin:4px 0">${a.n}</h2><p>${a.k=='d'?a.t+', '+a.c:a.c}</p>${a.k=='t'?`<p style="margin-top:8px">${fact(a)}</p>`:''}<div class="set"><button class="pill" data-a="qs:${qi}">Скопировать результат</button>${qi<2&&!over(Q.q[qi+1])?`<button class="pill" data-a="qi:${qi+1}">Следующая загадка</button>`:''}</div><p id="qmsg" class="sm" role="status"></p><textarea id="qtxt" class="qin" rows="9" readonly hidden aria-label="Результат"></textarea></div>`
+ :`<div class="card pad"><b>Подсказки</b>${n?`<ol>${h.slice(0,n).map(x=>`<li>${x}</li>`).join('')}</ol>`:'<p class="dim">Первая появится после промаха.</p>'}</div>`}
+ ${o?'':`<label class="sm dim" for="qin">Попытка ${n+1} из 6</label><input id="qin" class="qin" type="text" autocomplete="off" placeholder="${a.k=='d'?'Имя или фамилия':'Название трассы'}" value=""><div class="card ql" id="ql">${qlist()}</div>`}
+ ${n?q.g.map((g,i)=>[g,i]).reverse().map(([g,i])=>`<div class="qg"><b>${i+1}. ${g}</b><div class="qr">${comp(QA[g],a).map(c=>`<span class="r${c.r}"><small>${c.l}</small><b>${c.v}${c.up?' '+c.up:''}</b></span>`).join('')}</div></div>`).join('')+`<p class="dim sm" style="margin:10px 0 16px">Зелёный: совпало. Жёлтый: близко${a.k=='d'?', для страны та же часть света':' или та же часть света'}. Стрелка вверх: число у загаданного больше, вниз: меньше.</p>`:''}
+ <h2 class="sec">Статистика</h2><div class="card pad qst"><span><b>${Q.st.run}</b>дней подряд</span><span><b>${Q.st.best}</b>рекорд</span><span><b>${Q.st.w}/${Q.st.n}</b>общие</span><span><b>${Q.me.w}/${Q.me.n}</b>твои</span></div>`};
+const guess=n=>{qday();const q=Q.q[qi],a=QA[q.a];if(over(q)||!QA[n]||QA[n].k!=a.k||q.g.includes(n))return;q.g.push(n);qf='';
+ if(over(q)){const w=won(q);if(qi)Q.me.n++,Q.me.w+=w;else{const s=Q.st;s.n++;s.w+=w;s.run=w?(s.last==shift(Q.day,-1)?s.run+1:1):0;s.last=w?Q.day:'';s.best=Math.max(s.best,s.run)}}qsave()};
+document.addEventListener('input',e=>{if(e.target.id=='qin'){qf=e.target.value;$('ql').innerHTML=qlist()}});
+const copyQ=async i=>{const t=share(i);try{await navigator.clipboard.writeText(t);$('qmsg').textContent='Скопировано, вставляй в чат.'}catch{const b=$('qtxt');b.hidden=false;b.value=t;b.focus();b.select();$('qmsg').textContent='Скопируй текст ниже.'}};
+// Калькулятор титула: сезон F1 2026, место в гонке и /место в спринте; 0 — без очков
+const SP=[2,4,5,9,12,17],RN=['Австралия','Китай','Япония','Майами','Канада','Монако','Барселона','Австрия','Великобритания','Бельгия','Венгрия','Нидерланды','Италия','Испания','Азербайджан','Бахрейн','Сингапур','США','Мехико','Сан-Паулу','Лас-Вегас','Катар','Абу-Даби'];
+const RES={'Кими Антонелли':'2 1/5 1 1/6 1/3 1 16 3 15/1 1 3 2/4 1 1 5 2 3/4 1 3 5 4 1 3','Макс Ферстаппен':'6 0 8 5/5 3/7 0 4 2 20/6 3 2 0/6 3 2 2 1 1/1 3 1 2 1 4 1','Джордж Расселл':'1 2/1 4 4/4 0/1 12 2 1 2/4 0 7 3/1 2 5 1 20 9 8 6 4 9 2 4','Ландо Норрис':'5 0/4 5 2/1 0/2 0 3 7 4/3 7 1 1/3 4 3 0 9 4/8 5 5 1 2 5 5','Льюис Хэмилтон':'4 3/3 6 6/7 2/6 2 1 5 3/2 4 5 4/7 6 0 6 3 6/2 4 2 9 7 6 6','Шарль Леклер':'3 4/2 3 8/3 4/5 0 15 8 1/5 2 4 5/2 0 4 4 4 2/3 2 4 8 10 7 7','Оскар Пиастри':'0 0/6 2 3/2 11/4 4 5 4 11/7 5 0 6/5 5 8 13 6 5 7 13 6 3 3 2'};
+const PR=[25,18,15,12,10,8,6,4,2,1],cum={};
+for(const n in RES){let s=0;cum[n]=RES[n].split(' ').map(x=>{const[a,b]=x.split('/').map(Number);return s+=(PR[a-1]||0)+(b?Math.max(0,9-b):0)})}
+let cr=14,cw='Макс Ферстаппен';
+const left2=r=>(23-r)*25+SP.filter(x=>x>r).length*8;
+const calcIn=()=>{const L=left2(cr),l=Object.keys(cum).map(n=>[n,cum[n][cr-1]]).sort((a,b)=>b[1]-a[1]),[ln,lp]=l[0],p=cum[cw][cr-1],gap=lp-p,mx=p+L,ch=l.slice(1).every(x=>x[1]+L<lp);
+ const say=ch?(cw==ln?'Титул уже выигран.':`Титул уже у другого: ${ln} недосягаем.`):cw==ln?`Лидирует. Титул гарантирован, если наберёт ещё ${l[1][1]+L-lp+1} из ${L} возможных очков.`:mx<lp?'Шансов уже нет: даже победы во всех гонках не хватит.':cr==23?'Сезон завершён.':`Отстаёт на ${pl(gap,'очко','очка','очков')}. Отыгрывать надо в среднем по ${(gap/(23-cr)).toFixed(1).replace('.',',')} за этап. Если выиграет всё, наберёт ${mx}.`;
+ return `<div class="card pad" style="background:#ffd23c;color:#17181b"><p>После этапа ${cr}: ${RN[cr-1]}. ${cr<23?'Осталось максимум '+pl(L,'очко','очка','очков')+'.':'Это конец сезона.'}</p><h2 style="margin:8px 0 4px">${cw}</h2><p>${say}</p></div><div class="card"><table><thead><tr><th>№</th><th>Пилот</th><th class="r">Очки</th><th class="r">Максимум</th></tr></thead><tbody>${l.map(([n,q],i)=>`<tr${q+L<lp?' class="dim"':''}><td>${i+1}</td><td><b>${n}</b><span class="dim sm">${q+L<lp?'<br>Без шансов':ch&&!i?'<br>Чемпион':''}</span></td><td class="r num">${q}</td><td class="r num" style="padding-right:16px">${q+L}</td></tr>`).join('')}</tbody></table></div>`};
+V.title=()=>`<p style="margin-bottom:12px"><a class="pill" href="#tables">Таблицы</a></p><h1>Калькулятор титула</h1><p class="dim" style="margin:6px 0 14px">Формула 1, сезон 2026. Отмотай на любой этап и посмотри, у кого были шансы. Для 2027 включится после первых гонок.</p>`+(P.spoil?'<details class="card"><summary>Показать, в итогах есть спойлеры</summary><div class="pad">':'<div>')+`<label for="cr" class="sm dim">Этап</label><input id="cr" class="rg" type="range" min="1" max="23" value="${cr}"><label for="cw" class="sm dim">Пилот</label><select id="cw" class="qin">${Object.keys(cum).map(n=>`<option${n==cw?' selected':''}>${n}</option>`).join('')}</select><div id="calc">${calcIn()}</div>`+(P.spoil?'</div></details>':'</div>');
+document.addEventListener('input',e=>{if(e.target.id=='cr')cr=+e.target.value;else if(e.target.id=='cw')cw=e.target.value;else return;$('calc').innerHTML=calcIn()});
+// Экран выходных: пятница, суббота, воскресенье по выбранному поясу
+let wk='',wa=false,wimg='';
+const friday=d=>{const w=new Date(noon(d)).getUTCDay();return shift(d,w==0?-2:w>=5?5-w:5-w)};
+const wEv=(f,all)=>[0,1,2].map(i=>{const d=shift(f,i);return[d,E.filter(e=>vis(e.s)).flatMap(e=>e.ses.filter(x=>dk(x)==d&&(all||x.k=='r'||x.k=='sp')).map(x=>[e,x])).sort((a,b)=>(a[1].ts||9e15)-(b[1].ts||9e15)||P.ser[b[0].s]-P.ser[a[0].s])]});
+const hasW=f=>wEv(f).some(x=>x[1].length);
+const seekW=(f,s)=>{for(let i=0;i<60;i++){f=shift(f,7*s);if(hasW(f))return f}return''};
+const wName=f=>{const b=shift(f,2);return f.slice(0,7)==b.slice(0,7)?+f.slice(8)+'–'+kd(b,{day:'numeric',month:'long'}):kd(f,{day:'numeric',month:'long'})+' – '+kd(b,{day:'numeric',month:'long'})};
+V.weekend=()=>{if(!wk){const f=friday(today());wk=hasW(f)?f:seekW(f,1)||f}
+ const D3=wEv(wk,wa),p=seekW(wk,-1),n=seekW(wk,1),b=(a,on,l)=>`<button class="pill" data-a="${a}" aria-pressed="${on}">${l}</button>`,cnt=wEv(wk).flatMap(x=>x[1]).filter(x=>x[1].k=='r').length;
+ return mode('weekend')+`<div class="bar"><button class="ic" data-a="wk:${p}" ${p&&p>='2026-12-01'?'':'disabled'} aria-label="Предыдущие выходные с гонками"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="text-align:center;font-size:30px">${wName(wk)}</h1><button class="ic" data-a="wk:${n}" ${n?'':'disabled'} aria-label="Следующие выходные с гонками"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <p class="dim" style="text-align:center;margin-bottom:14px">${pl(cnt,'гонка','гонки','гонок')} в твоих сериях</p><div class="tabs">${b('wa:0',!wa,'Только гонки')}${b('wa:1',wa,'Все сессии')}</div>`
+ +D3.filter(x=>x[1].length).map(([d,l])=>`<h2 class="sec" style="margin-top:14px">${cap(kd(d,{weekday:'long',day:'numeric',month:'long'}))}</h2><div class="card">${l.map(([e,x])=>`<a class="row" href="#${e.id}"><span class="t num">${x.ts?hm(x.ts):'—'}</span><span class="g"><b>${e.n}</b><br><span class="dim sm">${nm(x)}</span></span>${st(x)}${tag(e.s)}</a>`).join('')}</div>`).join('')
+ +`<p class="dim sm" style="margin-bottom:14px">Прочерк: время старта ещё не объявлено.</p><button class="pill" data-a="wp:1">Сделать картинку</button><div id="wimg" style="margin-top:14px"></div>`};
+const mode=m=>`<div class="tabs"><a class="pill" href="#races" ${m=='races'?'aria-current="page"':''}>По дням</a><a class="pill" href="#weekend" ${m=='weekend'?'aria-current="page"':''}>Выходные</a></div>`;
+// В Claude файл сохраняет downloads, на обычном сайте хватает ссылки download
+let dl=null;if(window.claude?.use){try{claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch{}}else dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+let wblob=null;
+const poster=async()=>{const L=wEv(wk).filter(x=>x[1].length),W=1080,H0=250,rows=L.reduce((a,x)=>a+x[1].length,0),HH=Math.max(1080,H0+L.length*96+rows*112+110),c=document.createElement('canvas');c.width=W;c.height=HH;const g=c.getContext('2d'),F='"Sofia Sans Condensed","Arial Narrow",sans-serif';
+ try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))])}catch{}
+ g.fillStyle='#17181b';g.fillRect(0,0,W,HH);for(let i=0;i<W;i+=60){g.fillStyle=i/60%2?'#f5f3ee':'#e8352b';g.fillRect(i,0,60,20)}
+ g.fillStyle='#f5f3ee';g.font='800 92px '+F;g.fillText('Гонки '+wName(wk),56,140,W-112);g.fillStyle='#a9abb0';g.font='700 36px '+F;g.fillText(P.tz=='msk'?'Время московское':'Местное время',56,196);
+ let y=H0;for(const[d,l]of L){g.fillStyle='#f5f3ee';g.font='800 48px '+F;g.fillText(cap(kd(d,{weekday:'long'})),56,y+58);y+=96;for(const[e,x]of l){g.fillStyle='#222428';g.fillRect(56,y,W-112,100);const col=getComputedStyle(Object.assign(document.body.appendChild(document.createElement('i')),{className:e.s})).getPropertyValue('--c').trim();document.body.lastChild.remove();const v=col.startsWith('var')?getComputedStyle(document.documentElement).getPropertyValue('--'+e.s).trim():col;g.fillStyle=v||'#fff';g.fillRect(56,y,132,100);g.fillStyle='#17181b';g.font='800 42px '+F;g.textAlign='center';g.fillText(S[e.s].tag,122,y+65);g.textAlign='left';g.fillStyle='#f5f3ee';g.font='800 44px '+F;g.fillText(e.n,216,y+48,590);g.fillStyle='#a9abb0';g.font='700 30px '+F;g.fillText(nm(x),216,y+84);g.fillStyle='#f5f3ee';g.font='800 52px '+F;g.textAlign='right';g.fillText(x.ts?hm(x.ts):'—',W-84,y+68);g.textAlign='left';y+=112}}
+ g.fillStyle='#f5f3ee';g.font='800 44px '+F;g.fillText('RaceTab',56,HH-44);
+ wblob=await new Promise(r=>c.toBlob(r,'image/png'));const box=$('wimg');if(!box||!wblob)return;box.innerHTML=`<img alt="Расписание гонок ${wName(wk)}" style="max-width:100%;border-radius:12px;display:block"><p class="dim sm" id="wmsg" role="status" style="margin:8px 0">${dl?'':'Чтобы сохранить, зажми картинку или нажми на неё правой кнопкой.'}</p>${dl?'<button class="pill" data-a="wd:1">Сохранить</button>':''}`;box.querySelector('img').src=URL.createObjectURL(wblob);box.scrollIntoView({block:'nearest'})};
+const wsave=async()=>{try{await dl.save({filename:'racetab-'+wk+'.png',data:wblob})}catch{$('wmsg').textContent='Не сохранилось. Зажми картинку и сохрани вручную.'}};
+// Своя оценка гонки
+const rate=e=>!done(race(e))?'':`<div class="card pad"><b>Как тебе гонка?</b><div class="rt">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="rate:${e.id}:${n}" aria-pressed="${P.rate[e.id]==n}">${n}</button>`).join('')}</div><p class="dim sm">${P.rate[e.id]?'Твоя оценка: '+P.rate[e.id]+' из 10. Нажми ещё раз, чтобы убрать.':'Оценка видна только тебе.'}</p></div>`;
+// ---- Прогноз на этап. Итог вписывается в событие: e.out={w:'победитель',p:'поул',sc:1} (0 — нет) ----
+const PL={
+f1:'Кими Антонелли,Джордж Расселл,Макс Ферстаппен,Исак Хаджар,Ландо Норрис,Оскар Пиастри,Льюис Хэмилтон,Шарль Леклер,Лиам Лоусон,Арвид Линдблад,Пьер Гасли,Франко Колапинто,Оливер Берман,Рафаэл Камара,Габриэл Бортолето,Нико Хюлькенберг,Карлос Сайнс,Александер Албон,Фернандо Алонсо,Лэнс Стролл,Серхио Перес,Валттери Боттас',
+fe:'Паскаль Верляйн,Нико Мюллер,Пепе Марти,Джейк Хьюз,Митч Эванс,Тео Пуршер,Стоффель Вандорн,Антониу Феликс да Кошта,Максимилиан Гюнтер,Зак О’Салливан,Энцо Фиттипальди,Роберт Шварцман,Дэн Тиктум,Ник де Врис,Эдоардо Мортара,Зейн Мэлони,Оливер Роуленд,Жан-Эрик Вернь,Ник Кэссиди,Айханджан Гювен,Джейк Деннис,Фелипе Другович,Тейлор Барнард',
+motogp:'Педро Акоста,Рауль Фернандес,Франческо Баньяя,Марко Беццекки,Хорхе Мартин,Аи Огура,Энеа Бастианини,Мануэль Гонсалес,Жоан Мир,Даниэль Ольгадо,Николо Булега,Фермин Альдегер,Йоханн Зарко,Давид Алонсо,Диогу Морейра,Фабио Куартараро,Фабио Ди Джаннантонио,Алекс Маркес,Лука Марини,Сенна Агиус,Топрак Разгатлыоглу,Исан Гевара',
+wec:'Toyota,Ferrari,BMW,Cadillac,Aston Martin,Genesis,McLaren,Ford',imsa:'Cadillac,Porsche,BMW,Aston Martin',n24:'Mercedes-AMG,BMW,Porsche,Audi,Lamborghini,Ferrari,Aston Martin,Ford'};
+const brand=s=>['wec','imsa','n24'].includes(s),flagQ=s=>['motogp','imsa','n24'].includes(s)?'Будет красный флаг?':'Будет сейфти-кар?';
+const canP=e=>PL[e.s]&&!e.x&&!e.past&&!(e.s=='imsa'&&!/GTP|все классы/.test(e.fmt));
+const lock=e=>{const q=e.ses.find(x=>x.k=='q'&&x.ts);if(q)return q.ts;const f=e.ses[0];return f.ts||noon(f.d)-DAY/2-3*H-(brand(e.s)?DAY:0)};
+const score=e=>{const p=P.pred[e.id],o=e.out;return!p||!o?0:(p.w==o.w?5:0)+(p.p==o.p?3:0)+(p.sc===o.sc?2:0)};
+const predict=e=>{if(!canP(e))return'';const p=P.pred[e.id]||{},op=Date.now()<lock(e),b=brand(e.s),any=p.w||p.p||p.sc!=null,l=[...PL[e.s].split(','),b?'Другая марка':'Другой пилот'];
+ if(!op&&!any)return'';
+ const sel=(k,t)=>`<label class="sm dim" for="p-${k}">${t}</label><select id="p-${k}" class="qin" data-p="${e.id}:${k}"><option value="">Не выбрано</option>${l.map(n=>`<option${p[k]==n?' selected':''}>${n}</option>`).join('')}</select>`;
+ const ln=(t,v,ok,pt)=>`<div class="row"><span class="g"><span class="dim sm">${t}</span><br><b>${v||'Не выбрано'}</b></span>${e.out?`<b>${ok?'+'+pt:'0'}</b>`:''}</div>`;
+ const f=e.s=='motogp'||e.s=='imsa'||e.s=='n24';
+ const h=`<div class="gh" style="padding-right:16px"><span style="flex:1;padding:10px 0">Мой прогноз${e.rd2?' на первую гонку':''}</span>${e.out?`<b>${pl(score(e),'очко','очка','очков')}</b>`:''}</div>`;
+ if(op)return `<div class="card">${h}<div class="pad">${sel('w',b?'Марка-победитель, 5 очков':'Победитель, 5 очков')}${sel('p',b?'Марка на поуле, 3 очка':'Поул, 3 очка')}<p class="sm dim">${flagQ(e.s)} 2 очка</p><div class="set">${[[1,'Да'],[0,'Нет']].map(([v,t])=>`<button class="pill" data-a="psc:${e.id}:${v}" aria-pressed="${p.sc===v}">${t}</button>`).join('')}</div><p class="dim sm" id="psave" role="status" style="margin-top:12px">Можно менять до ${fmt(lock(e),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.${any?' Прогноз сохранён.':''}</p></div></div>`;
+ const c=h+ln(b?'Марка-победитель':'Победитель',p.w,e.out&&p.w==e.out.w,5)+ln(b?'Марка на поуле':'Поул',p.p,e.out&&p.p==e.out.p,3)+ln(flagQ(e.s),p.sc==null?'':p.sc?'Да':'Нет',e.out&&p.sc===e.out.sc,2);
+ return (e.out&&P.spoil?hide(c,'Показать итог прогноза'):`<div class="card">${c}</div>`)+(e.out?'':'<p class="dim sm" style="margin:-4px 0 14px">Приём закрыт. Очки появятся, когда внесут итоги гонки.</p>')};
+const myPred=()=>{const l=E.filter(e=>{const p=P.pred[e.id];return p&&(p.w||p.p||p.sc!=null)});if(!l.length)return'';const d=l.filter(e=>e.out);return `<h2 class="sec">Мои прогнозы</h2>${d.length?`<p class="dim" style="margin-bottom:10px">Всего ${pl(d.reduce((a,e)=>a+score(e),0),'очко','очка','очков')} за ${pl(d.length,'этап','этапа','этапов')}</p>`:''}<div class="card">${l.map(e=>`<a class="row" href="#${e.id}">${tag(e.s)}<span class="g"><b>${e.n}</b><br><span class="dim sm">${P.pred[e.id].w||'Победитель не выбран'}</span></span><b>${e.out?score(e)+'/10':''}</b></a>`).join('')}</div>`};
+document.addEventListener('change',e=>{const d=e.target.dataset?.p;if(!d)return;const[id,k]=d.split(':');(P.pred[id]??={})[k]=e.target.value;save();$('psave').textContent='Прогноз сохранён.'});
+// ---- Шкала длинной гонки: ночь считается по координатам трассы ----
+const GEO={'imsa-1':[29.19,-81.07],'imsa-2':[27.45,-81.35],'imsa-11':[34.15,-83.82],'wec-1':[25.49,51.45],'wec-5':[47.95,.21],'wec-9':[26.03,50.51],'n24-1':[50.33,6.94]};
+const sun=(ts,[la,lo])=>{const d0=Math.floor(ts/DAY)*DAY,n=(d0-Date.UTC(new Date(ts).getUTCFullYear(),0,1))/DAY+1,B=2*Math.PI*(n-81)/365,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),dc=23.45*Math.PI/180*Math.sin(B),L=la*Math.PI/180,ha=Math.acos((Math.sin(-.833*Math.PI/180)-Math.sin(L)*Math.sin(dc))/(Math.cos(L)*Math.cos(dc)))*12/Math.PI,no=12-lo/15-eq/60;return[d0+(no-ha)*H,d0+(no+ha)*H]};
+const scale=e=>{const x=e.ses.find(x=>x.k=='r'),g=GEO[e.id];if(!g||!x.ts||x.m<480)return'';const a=x.ts,z=end(x),pc=t=>Math.max(0,Math.min(100,(t-a)/(z-a)*100)),nights=[],mk=[];
+ for(let t=a-DAY;t<z+DAY;t+=DAY){const s=sun(t,g)[1],r=sun(t+DAY,g)[0];if(r>a&&s<z){nights.push([pc(s),pc(r)]);if(s>a&&s<z)mk.push(['Закат',s]);if(r>a&&r<z)mk.push(['Рассвет',r])}}
+ const now=Date.now(),lv=now>=a&&now<z,m=Math.floor((now-a)/6e4),tot=Math.round((z-a)/H);
+ return `<div class="card pad sc"><b>${lv?`Прошло ${Math.floor(m/60)} ч ${m%60} мин из ${tot} ч`:now>=z?'Гонка закончилась':'Как пройдут '+pl(tot,'час','часа','часов')}</b><div class="sb" role="img" aria-label="Шкала гонки, тёмным отмечена ночь на трассе">${nights.map(([l,r])=>`<i style="left:${l}%;width:${r-l}%"></i>`).join('')}${lv?`<u style="width:${pc(now)}%"></u><em style="left:${pc(now)}%"></em>`:''}</div><div class="sl">${[['Старт',a],...mk.sort((p,q)=>p[1]-q[1]),['Финиш',z]].map(([n,t])=>`<span>${n}<b class="num">${hm(t)}</b></span>`).join('')}</div><p class="dim sm">Тёмный участок: ночь на трассе. Время ${P.tz=='msk'?'московское':'твоего устройства'}, закат и рассвет примерные.</p></div>`};
+setInterval(()=>{const b=$('scale'),e=b&&E.find(e=>e.id==location.hash.slice(1));if(e)b.innerHTML=scale(e)},30000);
+// ---- Реакция на старте ----
+// Звуки синтезируются на месте. Гаснущие огни намеренно беззвучны: реагировать надо глазами
+let AC=null,VOL=null;
+const wake=()=>{if(P.rx.mute)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!AC){AC=new C;VOL=AC.createGain();VOL.gain.value=.5;VOL.connect(AC.destination)}if(AC.state!='running')AC.resume().catch(()=>{})}catch{AC=null}};
+const tone=(f,at,len,type='sine',v=.4,f2=f,cut=0)=>{if(!AC||P.rx.mute||AC.state!='running')return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!=f)o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+len*.7);g.gain.exponentialRampToValueAtTime(.0001,t+len);let n=o;if(cut){const b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=cut;o.connect(b);n=b}n.connect(g);g.connect(VOL);o.start(t);o.stop(t+len+.03)};
+const SND={light:()=>tone(620,0,.16,'sine',.45),
+bad:()=>{tone(190,0,.22,'square',.16,150,900);tone(150,.26,.42,'square',.16,95,900)},
+go:()=>{[[95,250,.42],[150,310,.42],[190,360,.6]].forEach(([a,b,l],i)=>{const t=[0,.44,.88][i];tone(a,t,l,'sawtooth',.26,b,1500);tone(a*1.5,t,l,'sawtooth',.13,b*1.5,1900);tone(a/2,t,l,'square',.12,b/2,500)})},
+best:()=>[523,659,784,1047].forEach((f,i)=>tone(f,1.5+i*.12,i==3?.45:.13,'triangle',.4))};
+const mlab=()=>P.rx.mute?'Звук выключен':'Звук включён';
+let RX={s:'idle',n:0,t0:0,ms:0,tm:[]};
+const RT=['Нажми, чтобы начать','Жди, пока погаснут все огни','Жми!'];
+const rlab=ms=>ms<150?'Невероятно. Или повезло.':ms<200?'Уровень пилота F1':ms<250?'Отличный старт':ms<320?'Хороший старт':ms<450?'Нормально, но тебя обогнали':'Проспал старт';
+V.start=()=>{RX.tm.forEach(clearTimeout);RX={s:'idle',n:0,t0:0,ms:0,tm:[]};return `<h1>Реакция на старте</h1><p class="dim" style="margin:6px 0 14px">Загорятся пять огней. Когда все погаснут, жми как можно быстрее.</p><button id="rx" class="rx"><span class="lt">${'<i></i>'.repeat(5)}</span><span id="rm" class="big" role="status">${RT[0]}</span><span id="rs">Экран или пробел</span></button><p class="set"><button class="pill" id="rmute" data-a="rmute:1" aria-pressed="${!P.rx.mute}">${mlab()}</button><button class="pill" id="rreset" data-a="rreset:1">Сбросить попытки</button></p><div class="card pad qst" id="rstat" style="margin-top:14px;grid-template-columns:repeat(3,1fr);gap:12px 8px">${rstat()}</div>`};
+const rstat=()=>{const l=P.rx.last,av=l.length?Math.round(l.reduce((a,b)=>a+b)/l.length):0;return `<span><b>${P.rx.best||'—'}</b>рекорд</span><span><b>${av||'—'}</b>среднее</span><span><b>${l.at(-1)||'—'}</b>последняя</span><span><b>${P.rx.n}</b>стартов</span><span><b>${P.rx.rs||0}</b>сбросов</span>`};
+const rxShow=(a,b,on,c)=>{const x=$('rx');if(!x)return;$('rm').textContent=a;$('rs').textContent=b;x.dataset.s=c||'';x.querySelectorAll('i').forEach((i,k)=>i.className=k<on?'on':'')};
+const rxTap=()=>{const now=performance.now();wake();
+ if(RX.s=='lights'||RX.s=='hold'){RX.tm.forEach(clearTimeout);RX.s='idle';RX.lockT=now;SND.bad();rxShow('Фальстарт!','Нажми, чтобы попробовать ещё',0,'bad');return}
+ if(RX.s=='go'){const ms=Math.max(1,Math.round(now-RX.t0));RX.s='idle';RX.lockT=now;P.rx.n++;P.rx.last=[...P.rx.last,ms].slice(-10);const rec=P.rx.best&&ms<P.rx.best;P.rx.best=P.rx.best?Math.min(P.rx.best,ms):ms;save();SND.go();if(rec)SND.best();rxShow(ms+' мс',(rec?'Новый рекорд! ':'')+rlab(ms)+'. Нажми, чтобы повторить',0,'ok');$('rstat').innerHTML=rstat();return}
+ if(now-(RX.lockT||-1e4)<500)return;
+ RX={s:'lights',tm:[],t0:0};rxShow(RT[1],' ',0);for(let k=1;k<=5;k++)RX.tm.push(setTimeout(()=>{rxShow(RT[1],' ',k);SND.light();if(k==5){RX.s='hold';RX.tm.push(setTimeout(()=>requestAnimationFrame(()=>{if(RX.s!='hold'||!$('rx'))return;rxShow(RT[2],' ',0,'go');RX.s='go';RX.t0=performance.now()}),800+Math.random()*2400))}},k*800))};
+document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#rx')&&e.button==0){e.preventDefault();rxTap()}});
+document.addEventListener('pointerup',()=>{if($('rx'))wake()});
+document.addEventListener('keydown',e=>{if($('rx')&&!e.repeat&&((e.code=='Space'&&!['rmute','rreset'].includes(document.activeElement?.id))||(e.code=='Enter'&&document.activeElement?.id=='rx'))){e.preventDefault();rxTap()}});
+const rcard=()=>`<a class="card row" href="#start"><span class="lt sm5">${'<i class="on"></i>'.repeat(5)}</span><span class="g"><b>Реакция на старте</b><br><span class="dim sm">${P.rx.best?'Рекорд '+P.rx.best+' мс':'Погасли огни, жми'}</span></span></a>`;
+const NAV=[['races','Гонки','<path d="M5 21V4M5 4h14l-3 4.5L19 13H5"/>'],['tables','Таблицы','<path d="M5 20v-8h4v8M10 20V5h4v15M15 20v-6h4v6M3 20h18"/>'],['series','Серии','<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1 5 4 5M16 6h4c0 3-1 5-4 5M12 14v5M8 20h8"/>'],['favs','Избранное','<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>']];
+const draw=(top)=>{const r=location.hash.slice(1)||'races',e=E.find(e=>e.id==r),sl=$('strip')?.scrollLeft;
+ app.innerHTML=e?evPage(e):S[r]?serPage(r):SOON.includes(r)?soonPage(r):(V[r]||V.races)();
+ const cur=e||S[r]||SOON.includes(r)?'series':r=='title'?'tables':['weekend','start','quiz'].includes(r)?'races':V[r]?r:'races';
+ $('nav').innerHTML=NAV.map(([k,l,p])=>`<a href="#${k}" ${k==cur?'aria-current="page"':''}><svg class="i" viewBox="0 0 24 24">${p}</svg>${l}</a>`).join('');
+ const s=$('strip');if(s){const b=s.querySelector('[aria-pressed=true]');s.scrollLeft=top!==false||sl==null?b.offsetLeft-s.offsetLeft-s.clientWidth/2+27:sl}
+ for(const t of app.querySelectorAll('.tabs')){const b=t.querySelector('[aria-pressed=true]');if(b)t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}
+ if(top===true)scrollTo(0,0)};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=a.indexOf(':'),k=a.slice(0,i),v=a.slice(i+1);let keep=false;
+ if(k=='day'){day=v;keep=undefined}
+ if(k=='ts')ts=v;if(k=='tk')tk=v;
+ if(k=='tab'){const[p,t]=v.split(':');tab[p]=t}
+ if(k=='fav')P.ser[v]=P.ser[v]==2?1:2;
+ if(k=='ser'){const[s,n]=v.split(':');P.ser[s]=+n}
+ if(k=='who')P.who=P.who.includes(v)?P.who.filter(x=>x!=v):[...P.who,v];
+ if(k=='wk'&&v)wk=v;if(k=='wa')wa=v=='1';if(k=='wp'){poster();return}if(k=='wd'){wsave();return}if(['ann','asv','adl'].includes(k)){admAct(k);return}if(k=='ae'){ae=v;amsg='';draw(false);$('af')?.scrollIntoView();return}
+ if(k=='rreset'){if(!P.rx.n){b.textContent='Сбрасывать нечего';setTimeout(()=>b.textContent='Сбросить попытки',1500);return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно сбросить?';setTimeout(()=>{delete b.dataset.sure;if(b.textContent=='Точно сбросить?')b.textContent='Сбросить попытки'},3000);return}
+  delete b.dataset.sure;P.rx={...P.rx,best:0,n:0,last:[],rs:(P.rx.rs||0)+1};save();b.textContent='Сбросить попытки';$('rstat').innerHTML=rstat();RX.tm.forEach(clearTimeout);RX.s='idle';rxShow(RT[0],'Экран или пробел',0);return}
+ if(k=='rmute'){P.rx.mute=!P.rx.mute;b.textContent=mlab();b.setAttribute('aria-pressed',!P.rx.mute);save();wake();return}if(k=='psc'){const[id,n]=v.split(':'),q=P.pred[id]??={};if(q.sc===+n)delete q.sc;else q.sc=+n}if(k=='rate'){const[id,n]=v.split(':');if(P.rate[id]==n)delete P.rate[id];else P.rate[id]=+n}
+ if(k=='spoil')P.spoil=v=='1';if(k=='tz')P.tz=v;
+ if(k=='qi')qi=+v;if(k=='qg')guess(v);if(k=='qs'){copyQ(+v);return}
+ save();const op=[...app.querySelectorAll('details')].map(d=>d.open);draw(keep);if(k=='who')app.querySelectorAll('details').forEach((d,i)=>d.open=op[i]);
+ [...document.querySelectorAll('[data-a]')].find(x=>x.dataset.a==a)?.focus({preventScroll:true});if(k=='qg'||k=='qi')scrollTo({top:0});if(k=='qg')$('qres')?.focus({preventScroll:true})});
+addEventListener('hashchange',()=>draw(true));
+setInterval(()=>{for(const c of document.querySelectorAll('[data-cd]')){const ms=c.dataset.cd-Date.now();if(ms<=0){draw(false);break}left(ms).forEach((n,i)=>c.children[i].firstChild.textContent=n)}},1000);
+// ---- Админка. Правки лежат в базе артефакта: edits/<id этапа> и site/main; пишет только владелец ----
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BASE=new Map(E.map(e=>[e.id,{ses:e.ses.map(x=>({...x})),note:e.note,watch:e.watch,out:e.out,res:e.res,txt:e.txt,mom:e.mom}]));
+let DB=null,own=false,ED={},MAIN={},dbs='wait',ae='',amsg='';
+const str=(x,n)=>typeof x=='string'?x.trim().slice(0,n):'';
+const applyEd=()=>{for(const e of E){const b=BASE.get(e.id),d=ED[e.id]||{};Object.assign(e,b,{ses:b.ses.map(x=>({...x})),x:d.x===true});
+ e.ses.forEach((x,i)=>{const t=d.t?.[i];if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t||'')){x.ts=at(t.slice(0,10),t.slice(11),3);delete x.tbd;delete x.d}if(e.x)x.x=1});
+ if(str(d.note,500))e.note=esc(str(d.note,500));if(/^https:\/\/\S+$/.test(str(d.watch,400)))e.watch=esc(d.watch.trim());
+ if(d.out&&(d.out.w||d.out.p||d.out.sc!=null))e.out={w:str(d.out.w,60),p:str(d.out.p,60),sc:d.out.sc===1?1:d.out.sc===0?0:null};
+ const L=(s,n)=>str(s,6000).split('\n').map(x=>x.trim()).filter(Boolean).slice(0,n).map(esc);
+ const r=L(d.res,70);if(r.length)e.res=r.map(x=>x.replace(/\s*\|\s*/,'|'));if(str(d.txt,600))e.txt=esc(str(d.txt,600));const m=L(d.mom,30);if(m.length)e.mom=m}};
+const refresh=()=>{applyEd();const a=document.activeElement;if(a&&app.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;if(['#admin','#start'].includes(location.hash))return;draw(false)};
+const annc=()=>str(MAIN.ann,300)?`<p class="card pad ann">${esc(str(MAIN.ann,300))}</p>`:'';
+const loc=ts=>{const f=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(ts);return f.replace(' ','T')};
+V.admin=()=>{if(!own)return'<h1>Админка</h1><p class="dim" style="margin-top:8px">Этот раздел открывается только владельцу сайта.</p>';
+ if(dbs!='ok')return`<h1>Админка</h1><p class="dim" style="margin-top:8px">${dbs=='wait'?'Загружаю правки…':'Не получается загрузить правки. Открой страницу позже, сейчас сохранять нельзя.'}</p>`;
+ const now=Date.now(),late=E.filter(e=>!e.past&&!e.x&&done(race(e))&&(!e.res||(canP(e)&&!e.out))),soon=E.filter(e=>!e.x&&!done(race(e))&&e.ses.some(x=>!x.ts)&&tm(race(e))-now<60*DAY);
+ const it=(e,t)=>`<button class="row" data-a="ae:${e.id}">${tag(e.s)}<span class="g"><b>${e.n}</b><br><span class="dim sm">${t}, ${range(e)}</span></span></button>`;
+ const todo=[...late.map(e=>it(e,'Нет итогов')),...soon.map(e=>it(e,'Нет времени старта'))];
+ const e=E.find(e=>e.id==ae),d=e&&ED[e.id]||{};let f='';
+ if(e){const b=BASE.get(e.id),pl2=PL[e.s]?[...PL[e.s].split(','),brand(e.s)?'Другая марка':'Другой пилот']:null,o=d.out||{};
+ const sl=(id,t,v)=>`<label class="sm dim" for="${id}">${t}</label><select id="${id}" class="qin"><option value="">Не указано</option>${pl2.map(n=>`<option${n==v?' selected':''}>${n}</option>`).join('')}</select>`;
+ const ta=(id,t,v,ph,r)=>`<label class="sm dim" for="${id}">${t}</label><textarea id="${id}" class="qin" rows="${r}" placeholder="${ph}">${esc(v)}</textarea>`;
+ f=`<div class="card pad" id="af"><h2>${e.n}</h2><p class="dim sm" style="margin:4px 0 14px">${S[e.s].n}, ${range(e)}</p>
+ <h3>Время по Москве</h3>${b.ses.map((x,i)=>`<label class="sm dim" for="at${i}">${nm(x)}${x.ts?', сейчас '+esc(loc(x.ts).replace('T',' ')):', '+x.d}</label><input id="at${i}" class="qin" type="datetime-local" value="${esc(d.t?.[i]||'')}">`).join('')}
+ <label class="chk"><input id="ax" type="checkbox"${d.x?' checked':''}> Этап отменён</label>
+ <h3 class="sec">Для зрителей</h3><label class="sm dim" for="aw">Ссылка на эфир, начинается с https://</label><input id="aw" class="qin" type="url" value="${esc(d.watch)}" placeholder="Пусто: ссылка на Be on Edge">${ta('an','Заметка на странице этапа',d.note,'Например: старт перенесли из-за дождя',2)}
+ <h3 class="sec">Итоги</h3>${pl2?sl('ow',brand(e.s)?'Марка-победитель':'Победитель',o.w)+sl('op',brand(e.s)?'Марка на поуле':'Поул',o.p)+`<label class="sm dim" for="os">${flagQ(e.s).replace('Будет','Был')}</label><select id="os" class="qin"><option value="">Не указано</option><option value="1"${o.sc===1?' selected':''}>Да</option><option value="0"${o.sc===0?' selected':''}>Нет</option></select>`:''}
+ ${ta('ar','Результаты: каждый пилот с новой строки',d.res,'Ник Кэссиди | Citroën',6)}${ta('as','Главное одной фразой',d.txt,'Кто выиграл и почему',2)}${ta('am','Ход гонки: каждый момент с новой строки',d.mom,'Круг 12: сейфти-кар после аварии',4)}
+ <div class="set"><button class="pill" aria-pressed="true" data-a="asv:1">Сохранить этап</button>${ED[e.id]?'<button class="pill" data-a="adl:1">Убрать мои правки</button>':''}</div></div>`}
+ return `<h1>Админка</h1><p class="dim" style="margin:6px 0 14px">Правки видят все, у кого открыт RaceTab. Этот раздел видишь только ты.</p><p id="amsg" role="status" class="card pad ann" ${amsg?'':'hidden'}>${amsg}</p>
+ <div class="card pad"><label for="aa"><b>Объявление на главной</b></label><textarea id="aa" class="qin" rows="2" maxlength="300" placeholder="Например: сегодня в 21:40 старт Дейтоны">${esc(MAIN.ann)}</textarea><button class="pill" data-a="ann:1">Сохранить объявление</button><p class="dim sm" style="margin-top:8px">Чтобы убрать, сотри текст и сохрани.</p></div>
+ <h2 class="sec">Что сделать</h2>${todo.length?`<div class="card">${todo.join('')}</div>`:'<p class="dim">Всё заполнено.</p>'}
+ <h2 class="sec">Править этап</h2><label class="sm dim" for="aev">Этап</label><select id="aev" class="qin"><option value="">Выбери этап</option>${Object.keys(S).map(s=>`<optgroup label="${S[s].n}">${E.filter(e=>e.s==s&&!e.past).map(e=>`<option value="${e.id}"${e.id==ae?' selected':''}>${ED[e.id]?'● ':''}${e.n}, ${range(e)}</option>`).join('')}</optgroup>`).join('')}</select>${f}`};
+let busy=false;const say=t=>{amsg=t;const m=$('amsg');if(m){m.hidden=!t;m.textContent=t}};
+const wr=async(fn,ok)=>{if(busy||!DB||!own)return;busy=true;say('Сохраняю…');try{await fn();amsg=ok;busy=false;applyEd();draw(false);$('amsg')?.scrollIntoView({block:'center'})}catch(x){busy=false;say('Не сохранилось: '+(x?.code=='invalid_argument'?'нет прав на запись.':'попробуй ещё раз. Текст в полях остался.'))}};
+const admAct=k=>{const v=i=>$(i)?.value.trim()||'';
+ if(k=='ann'){const t=v('aa');wr(async()=>{await DB.doc('site/main').set({ann:t});MAIN={ann:t}},t?'Объявление на главной.':'Объявление убрано.')}
+ if(k=='adl'){const id=ae;wr(async()=>{await DB.doc('edits/'+id).delete();delete ED[id]},'Правки убраны, вернулись исходные данные.')}
+ if(k=='asv'){const id=ae,e=E.find(e=>e.id==id);if(!e)return;if(v('aw')&&!/^https:\/\/\S+$/.test(v('aw'))){say('Ссылка на эфир должна начинаться с https://');$('aw').focus();return}
+  const t={};BASE.get(id).ses.forEach((x,i)=>{if(v('at'+i))t[i]=v('at'+i)});const o={};if(v('ow'))o.w=v('ow');if(v('op'))o.p=v('op');if(v('os'))o.sc=+v('os');
+  const d={t,x:$('ax').checked,watch:v('aw'),note:v('an'),out:o,res:v('ar'),txt:v('as'),mom:v('am')};wr(async()=>{await DB.doc('edits/'+id).set(d);ED[id]=d},'Сохранено: '+e.n+'.')}};
+document.addEventListener('change',e=>{if(e.target.id=='aev'){ae=e.target.value;amsg='';draw(false)}});
+(async()=>{try{if(!window.claude?.use){dbs='no';if(location.protocol.startsWith('http')){const q=await fetch('edits.json',{cache:'no-cache'});if(q.ok){const j=await q.json();ED=j.edits||{};MAIN=j.main||{};refresh()}}return}const[u,d]=await Promise.all([claude.use('user'),claude.use('db')]);own=(await u?.isOwner?.())===true;if(!d){dbs='no'}else{DB=d;const T0=setTimeout(()=>{if(dbs=='wait'){dbs='no';if(location.hash=='#admin')draw(false)}},10000);
+ const fail=()=>{clearTimeout(T0);if(dbs!='ok'){dbs='no';if(location.hash=='#admin')draw(false)}};
+ d.doc('site/main').onSnapshot(s=>{MAIN=s.exists?s.data():{};refresh()},()=>{});
+ d.collection('edits').onSnapshot(s=>{ED=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));if(!s.metadata?.fromCache){clearTimeout(T0);const f=dbs!='ok';dbs='ok';if(f&&location.hash=='#admin'){applyEd();draw(false);return}}refresh()},fail)}
+ if(own&&['#options','#admin'].includes(location.hash))draw(false)}catch{dbs='no'}})();
+draw();
+}
+</script></body></html>
